@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Recomp HQ</title>
+
+<!-- PWA -->
+<meta name="application-name" content="Recomp HQ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Recomp HQ">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c0f">
+<meta name="description" content="Personal body recomposition tracker — nutrition, supplements, meal plan and training.">
+
+<!-- PWA Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230c0c0f'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' fill='%23c8a96e'%3E💪%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230c0c0f'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' fill='%23c8a96e'%3E💪%3C/text%3E%3C/svg%3E">
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "Recomp HQ",
+  short_name: "Recomp HQ",
+  description: "Personal body recomposition tracker",
+  start_url: "/",
+  display: "standalone",
+  background_color: "#0c0c0f",
+  theme_color: "#0c0c0f",
+  orientation: "portrait",
+  icons: [{
+    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230c0c0f'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' fill='%23c8a96e'%3E💪%3C/text%3E%3C/svg%3E",
+    sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"
+  }]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.addEventListener('DOMContentLoaded', () => {
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = manifestURL;
+  document.head.appendChild(link);
+});
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inconsolata:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --s1: #13131a;
+  --s2: #1a1a24;
+  --s3: #22222f;
+  --border: #2a2a3a;
+  --border2: #333345;
+  --gold: #c8a96e;
+  --gold2: #e8c87e;
+  --green: #5ecf8a;
+  --blue: #5eb8cf;
+  --orange: #cf7e5e;
+  --red: #cf5e5e;
+  --text: #eeeef5;
+  --text2: #8888a8;
+  --text3: #44445a;
+  --r: 10px;
+  --r2: 6px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Syne',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  padding-bottom:calc(90px + env(safe-area-inset-bottom));
+  padding-top:env(safe-area-inset-top);
+}
+
+/* GRAIN */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:.5;
+}
+
+/* GRID BG */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(200,169,110,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200,169,110,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+.app{max-width:480px;margin:0 auto;padding:0 16px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+.header{padding:28px 0 20px;border-bottom:1px solid var(--border);}
+.header-eyebrow{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;letter-spacing:.2em;
+  color:var(--gold);text-transform:uppercase;
+  margin-bottom:6px;
+}
+.header-title{
+  font-size:38px;font-weight:800;
+  line-height:.95;letter-spacing:-.02em;
+  margin-bottom:12px;
+}
+.header-title span{color:var(--gold);}
+.header-meta{
+  display:flex;gap:12px;align-items:center;
+  flex-wrap:wrap;
+}
+.meta-chip{
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:4px 10px;
+  font-family:'Inconsolata',monospace;
+  font-size:11px;color:var(--text2);
+}
+.meta-chip.active{border-color:var(--gold);color:var(--gold);}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:3px;
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:4px;margin:16px 0;
+}
+.tab{
+  flex:1;padding:8px 2px;
+  background:none;border:none;
+  border-radius:var(--r2);
+  color:var(--text3);
+  font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  text-align:center;
+}
+.tab.active{background:var(--gold);color:var(--bg);}
+.tab:hover:not(.active){color:var(--text2);}
+
+/* ── PANELS ── */
+.panel{display:none;animation:fadeUp .25s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ── SECTION TITLES ── */
+.stitle{
+  font-size:11px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text2);margin-bottom:10px;margin-top:20px;
+}
+.stitle:first-child{margin-top:0;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;margin-bottom:12px;
+}
+.card-title{
+  font-size:13px;font-weight:700;
+  color:var(--text);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.card-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--gold);flex-shrink:0;
+}
+
+/* ── CALORIE DISPLAY ── */
+.cal-hero{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:12px;
+}
+.cal-ring{position:relative;width:96px;height:96px;flex-shrink:0;}
+.cal-ring svg{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--s3);stroke-width:7;}
+.ring-prog{
+  fill:none;stroke:var(--gold);stroke-width:7;
+  stroke-linecap:round;
+  stroke-dasharray:276.46;
+  stroke-dashoffset:276.46;
+  transition:stroke-dashoffset .9s cubic-bezier(.34,1.56,.64,1);
+}
+.ring-prog.over{stroke:var(--red);}
+.ring-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-num{
+  font-size:22px;font-weight:800;
+  line-height:1;color:var(--text);
+}
+.ring-sub{
+  font-family:'Inconsolata',monospace;
+  font-size:8px;color:var(--text3);
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.cal-info{flex:1;}
+.cal-target-label{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;color:var(--text3);
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:3px;
+}
+.cal-target-val{
+  font-size:13px;font-weight:700;
+  color:var(--text2);margin-bottom:8px;
+}
+.cal-target-val span{
+  font-size:28px;font-weight:800;color:var(--text);
+}
+.cal-remain{
+  font-family:'Inconsolata',monospace;
+  font-size:11px;padding:4px 8px;
+  border-radius:var(--r2);
+  display:inline-block;
+}
+.cal-remain.ok{background:rgba(94,207,138,.1);color:var(--green);border:1px solid rgba(94,207,138,.2);}
+.cal-remain.warn{background:rgba(200,169,110,.1);color:var(--gold);border:1px solid rgba(200,169,110,.2);}
+.cal-remain.over{background:rgba(207,94,94,.1);color:var(--red);border:1px solid rgba(207,94,94,.2);}
+
+/* ── MACRO BARS ── */
+.macro-row{margin-bottom:10px;}
+.macro-head{
+  display:flex;justify-content:space-between;
+  align-items:baseline;margin-bottom:5px;
+}
+.macro-name{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.macro-name.p{color:var(--orange);}
+.macro-name.c{color:var(--gold);}
+.macro-name.f{color:var(--green);}
+.macro-nums{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;color:var(--text3);
+}
+.macro-nums strong{color:var(--text2);}
+.bar-bg{
+  height:4px;background:var(--s3);
+  border-radius:2px;overflow:hidden;
+}
+.bar-fill{
+  height:100%;border-radius:2px;
+  transition:width .7s cubic-bezier(.34,1.56,.64,1);
+}
+.bar-fill.p{background:var(--orange);}
+.bar-fill.c{background:var(--gold);}
+.bar-fill.f{background:var(--green);}
+
+/* ── COMPLIANCE ── */
+.compliance-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:8px;margin-bottom:12px;
+}
+.check-card{
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:12px 10px;
+  cursor:pointer;
+  text-align:center;
+  transition:all .2s;
+  user-select:none;
+}
+.check-card.done{
+  background:rgba(94,207,138,.08);
+  border-color:rgba(94,207,138,.3);
+}
+.check-card:active{transform:scale(.96);}
+.check-icon{font-size:22px;margin-bottom:4px;}
+.check-label{
+  font-size:10px;font-weight:600;
+  color:var(--text3);line-height:1.3;
+}
+.check-card.done .check-label{color:var(--green);}
+.check-status{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;margin-top:4px;
+  color:var(--text3);
+}
+.check-card.done .check-status{color:var(--green);}
+
+/* ── STREAK ── */
+.streak-row{
+  display:flex;gap:4px;align-items:center;
+  margin-top:8px;
+}
+.streak-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--s3);border:1px solid var(--border);
+  transition:all .3s;
+}
+.streak-dot.hit{background:var(--green);border-color:var(--green);}
+.streak-dot.partial{background:var(--gold);border-color:var(--gold);}
+.streak-label{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;color:var(--text3);margin-left:4px;
+}
+
+/* ── WATER ── */
+.water-track{
+  display:flex;gap:5px;
+  flex-wrap:wrap;margin:10px 0;
+}
+.wglass{
+  width:32px;height:40px;
+  border:1.5px solid var(--border);
+  border-radius:3px 3px 5px 5px;
+  cursor:pointer;overflow:hidden;
+  position:relative;background:var(--s2);
+  transition:border-color .15s;
+}
+.wglass:hover{border-color:var(--blue);}
+.wglass.on{border-color:var(--blue);}
+.wfill{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,#3a8fa8,#5eb8cf);
+  height:0%;
+  transition:height .4s cubic-bezier(.34,1.56,.64,1);
+}
+.wglass.on .wfill{height:100%;}
+.water-info{
+  display:flex;justify-content:space-between;
+  align-items:center;
+}
+.water-val{
+  font-size:24px;font-weight:800;color:var(--blue);
+}
+.water-target{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;color:var(--text3);
+}
+
+/* ── LOG FORM ── */
+.meal-types{
+  display:flex;gap:4px;margin-bottom:10px;
+}
+.mtype{
+  flex:1;padding:6px 2px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);
+  color:var(--text3);font-size:10px;font-weight:600;
+  cursor:pointer;transition:all .15s;text-align:center;
+}
+.mtype.on{border-color:var(--gold);color:var(--gold);background:rgba(200,169,110,.08);}
+
+.quick-label{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:6px;
+}
+.quick-wrap{
+  display:flex;flex-wrap:wrap;gap:5px;
+  margin-bottom:10px;
+}
+.qpill{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:16px;padding:4px 10px;
+  font-size:10px;color:var(--text2);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.qpill:hover{border-color:var(--gold);color:var(--gold);}
+
+.finput{
+  width:100%;background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:9px 12px;color:var(--text);
+  font-family:'Syne',sans-serif;font-size:12px;
+  outline:none;transition:border-color .15s;
+  margin-bottom:8px;
+}
+.finput:focus{border-color:var(--gold);}
+.finput::placeholder{color:var(--text3);}
+.frow{display:flex;gap:6px;margin-bottom:8px;}
+.finput-sm{
+  flex:1;background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  padding:9px 6px;color:var(--text);
+  font-family:'Inconsolata',monospace;font-size:12px;
+  outline:none;transition:border-color .15s;
+  text-align:center;
+}
+.finput-sm:focus{border-color:var(--gold);}
+.finput-sm::placeholder{color:var(--text3);}
+.fbtn{
+  background:var(--gold);color:var(--bg);
+  border:none;border-radius:var(--r2);
+  padding:9px 16px;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.fbtn:hover{background:var(--gold2);transform:translateY(-1px);}
+
+/* ── LOG LIST ── */
+.log-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.log-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--s2);border-radius:var(--r2);
+  padding:9px 12px;
+  animation:fadeUp .2s ease;
+}
+.li-left{flex:1;}
+.li-name{font-size:12px;font-weight:600;color:var(--text);}
+.li-meta{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;color:var(--text3);
+  margin-top:2px;
+}
+.li-right{display:flex;align-items:center;gap:8px;}
+.li-cals{
+  font-size:18px;font-weight:800;color:var(--gold);
+}
+.li-del{
+  background:none;border:none;
+  color:var(--text3);cursor:pointer;
+  font-size:12px;padding:2px;
+  transition:color .15s;line-height:1;
+}
+.li-del:hover{color:var(--red);}
+.empty-state{
+  text-align:center;padding:20px;
+  color:var(--text3);font-size:12px;
+}
+.empty-icon{font-size:24px;margin-bottom:6px;}
+
+/* ── PROGRESS PANEL ── */
+.weight-banner{
+  background:linear-gradient(135deg,rgba(200,169,110,.08),rgba(94,207,138,.05));
+  border:1px solid rgba(200,169,110,.2);
+  border-radius:var(--r);
+  padding:14px 16px;
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:12px;
+}
+.wb-left{}
+.wb-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px;}
+.wb-sub{font-size:10px;color:var(--text3);}
+.wb-right{text-align:right;}
+.wb-num{font-size:32px;font-weight:800;color:var(--gold);line-height:1;}
+.wb-unit{font-size:10px;color:var(--text3);}
+
+/* TREND CHART */
+.trend-wrap{
+  background:var(--s2);
+  border-radius:var(--r2);
+  padding:12px;margin-top:10px;
+  min-height:120px;
+}
+.trend-empty{
+  height:100px;display:flex;
+  align-items:center;justify-content:center;
+  color:var(--text3);font-size:11px;
+  font-family:'Inconsolata',monospace;
+}
+.trend-canvas{width:100%;height:100px;}
+
+/* WEIGHT LOG */
+.weight-log-wrap{
+  max-height:220px;overflow-y:auto;
+  margin-top:10px;display:flex;
+  flex-direction:column;gap:5px;
+}
+.wlog-item{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  background:var(--s2);border-radius:var(--r2);
+  padding:8px 12px;
+}
+.wlog-date{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;color:var(--text3);
+}
+.wlog-val{font-size:20px;font-weight:800;color:var(--gold);}
+.wlog-diff{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;
+}
+.wlog-diff.dn{color:var(--green);}
+.wlog-diff.up{color:var(--red);}
+
+/* INSIGHT BOX */
+.insight{
+  background:var(--s2);border:1px solid var(--border);
+  border-left:3px solid var(--gold);
+  border-radius:var(--r2);
+  padding:12px 14px;margin-top:10px;
+  font-size:12px;color:var(--text2);
+  line-height:1.6;
+}
+.insight strong{color:var(--gold);}
+
+/* COMPLIANCE HISTORY */
+.comp-week{
+  display:flex;gap:4px;margin-top:8px;
+}
+.comp-day{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;
+}
+.comp-day-label{
+  font-family:'Inconsolata',monospace;
+  font-size:8px;color:var(--text3);
+  text-transform:uppercase;
+}
+.comp-pips{display:flex;flex-direction:column;gap:2px;}
+.comp-pip{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--s3);
+}
+.comp-pip.hit{background:var(--green);}
+.comp-pip.miss{background:var(--s3);}
+
+/* WEEK PANEL */
+.week-day-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  margin-bottom:8px;
+}
+.wdc-header{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:12px 14px;cursor:pointer;
+  transition:background .15s;
+}
+.wdc-header:hover{background:var(--s2);}
+.wdc-left{display:flex;align-items:baseline;gap:8px;}
+.wdc-day{font-size:16px;font-weight:800;}
+.wdc-theme{font-size:11px;color:var(--text3);}
+.wdc-right{display:flex;gap:6px;align-items:center;}
+.wdc-badge{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;padding:2px 7px;
+  border-radius:10px;border:1px solid var(--border);
+  color:var(--text3);
+}
+.wdc-badge.beer{border-color:rgba(207,126,94,.4);color:var(--orange);}
+.wdc-badge.gym{border-color:rgba(94,207,138,.4);color:var(--green);}
+.wdc-arrow{color:var(--text3);font-size:10px;transition:transform .2s;}
+.wdc-arrow.open{transform:rotate(180deg);}
+.wdc-body{
+  display:none;border-top:1px solid var(--border);
+  padding:0 14px 14px;
+}
+.wdc-body.open{display:block;}
+.meal-entry{
+  display:flex;justify-content:space-between;
+  align-items:flex-start;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.meal-entry:last-child{border-bottom:none;}
+.me-left{flex:1;}
+.me-tag{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:2px;
+}
+.me-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.me-desc{font-size:10px;color:var(--text3);line-height:1.4;max-width:220px;}
+.me-batch{
+  display:inline-block;
+  background:rgba(94,207,138,.08);
+  border:1px solid rgba(94,207,138,.2);
+  color:var(--green);
+  font-family:'Inconsolata',monospace;
+  font-size:8px;padding:2px 5px;
+  border-radius:8px;margin-top:4px;
+}
+.me-right{text-align:right;flex-shrink:0;}
+.me-cals{font-size:18px;font-weight:800;color:var(--gold);}
+.me-macros{font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);}
+
+/* PLAN PANEL */
+.targets-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;margin-bottom:16px;
+}
+.tg-card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px;text-align:center;
+}
+.tg-val{font-size:26px;font-weight:800;line-height:1;}
+.tg-val.gold{color:var(--gold);}
+.tg-val.orange{color:var(--orange);}
+.tg-val.blue{color:var(--blue);}
+.tg-label{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--text3);
+  margin-top:4px;
+}
+.tg-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* RULES */
+.rule-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;
+  margin-bottom:8px;
+  display:flex;gap:12px;
+  transition:border-color .2s;
+}
+.rule-card:hover{border-color:rgba(200,169,110,.3);}
+.rule-n{
+  font-size:32px;font-weight:800;
+  color:rgba(200,169,110,.2);
+  line-height:1;flex-shrink:0;width:24px;
+}
+.rule-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.rule-body{font-size:11px;color:var(--text3);line-height:1.6;}
+
+/* SNACKS */
+.snack-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px 14px;
+  margin-bottom:8px;
+  display:flex;justify-content:space-between;
+  align-items:flex-start;gap:10px;
+}
+.sc-name{font-size:12px;font-weight:700;margin-bottom:3px;}
+.sc-why{font-size:10px;color:var(--text3);line-height:1.5;}
+.sc-right{text-align:right;flex-shrink:0;}
+.sc-cals{font-size:22px;font-weight:800;color:var(--gold);}
+.sc-unit{font-size:9px;color:var(--text3);}
+
+/* SUPPS */
+.supp-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;
+  margin-bottom:8px;
+}
+.supp-head{
+  display:flex;justify-content:space-between;
+  align-items:flex-start;margin-bottom:8px;
+}
+.supp-name{font-size:13px;font-weight:700;}
+.supp-badge{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;padding:2px 7px;
+  border-radius:10px;
+}
+.supp-badge.hi{background:rgba(207,126,94,.15);color:var(--orange);border:1px solid rgba(207,126,94,.3);}
+.supp-badge.med{background:rgba(200,169,110,.1);color:var(--gold);border:1px solid rgba(200,169,110,.2);}
+.supp-fields{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4px;font-size:10px;margin-bottom:8px;
+}
+.sf{color:var(--text3);}
+.sf strong{color:var(--text2);}
+.supp-why{
+  font-size:10px;color:var(--text3);
+  line-height:1.6;padding-top:8px;
+  border-top:1px solid var(--border);
+}
+.supp-why strong{color:var(--text2);}
+
+/* TRAINING */
+.training-day{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:8px;overflow:hidden;
+}
+.td-header{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:12px 14px;cursor:pointer;
+  transition:background .15s;
+}
+.td-header:hover{background:var(--s2);}
+.td-day-name{font-size:16px;font-weight:800;}
+.td-day-sub{font-size:10px;color:var(--text3);margin-top:1px;}
+.td-badge{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;padding:3px 8px;
+  border-radius:10px;
+}
+.td-badge.push{background:rgba(207,126,94,.12);color:var(--orange);border:1px solid rgba(207,126,94,.25);}
+.td-badge.pull{background:rgba(94,184,207,.12);color:var(--blue);border:1px solid rgba(94,184,207,.25);}
+.td-badge.legs{background:rgba(94,207,138,.12);color:var(--green);border:1px solid rgba(94,207,138,.25);}
+.td-body{
+  display:none;border-top:1px solid var(--border);
+  padding:0 14px 14px;
+}
+.td-body.open{display:block;}
+.exercise-row{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:8px 0;
+  border-bottom:1px solid var(--border);
+}
+.exercise-row:last-child{border-bottom:none;}
+.ex-name{font-size:12px;font-weight:600;}
+.ex-target{
+  font-family:'Inconsolata',monospace;
+  font-size:10px;color:var(--text3);margin-top:1px;
+}
+.ex-sets{
+  font-family:'Inconsolata',monospace;
+  font-size:12px;color:var(--gold);font-weight:600;
+  white-space:nowrap;
+}
+.overload-note{
+  background:rgba(200,169,110,.06);
+  border:1px solid rgba(200,169,110,.15);
+  border-radius:var(--r2);
+  padding:10px 12px;margin-top:12px;
+  font-size:10px;color:var(--text3);line-height:1.6;
+}
+.overload-note strong{color:var(--gold);}
+
+/* BOTTOM NAV */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(12,12,15,.94);
+  backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:flex;padding:8px 16px calc(18px + env(safe-area-inset-bottom));
+  gap:4px;z-index:100;
+}
+.nbtn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;
+  padding:7px 4px;background:none;border:none;
+  cursor:pointer;border-radius:var(--r2);
+  transition:all .15s;color:var(--text3);
+}
+.nbtn.active{color:var(--gold);}
+.nbtn:hover:not(.active){color:var(--text2);}
+.nicon{font-size:16px;line-height:1;}
+.nlabel{
+  font-family:'Inconsolata',monospace;
+  font-size:8px;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:86px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--gold);color:var(--bg);
+  padding:9px 18px;border-radius:20px;
+  font-size:12px;font-weight:700;
+  opacity:0;transition:all .25s;z-index:200;
+  white-space:nowrap;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* DISCLAIMER */
+.disc{
+  background:rgba(200,169,110,.05);
+  border:1px solid rgba(200,169,110,.12);
+  border-radius:var(--r2);padding:10px 12px;
+  font-size:10px;color:var(--text3);
+  line-height:1.6;margin-bottom:14px;
+}
+
+/* SETTINGS */
+.settings-section{margin-bottom:20px;}
+.settings-label{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text3);margin-bottom:8px;
+}
+.settings-row{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;margin-bottom:8px;
+}
+.settings-row.three{grid-template-columns:1fr 1fr 1fr;}
+.sfield{display:flex;flex-direction:column;gap:4px;}
+.sfield-label{font-size:10px;color:var(--text2);font-weight:600;}
+.sfield input{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:10px 12px;
+  color:var(--text);font-family:'Inconsolata',monospace;
+  font-size:14px;font-weight:600;outline:none;
+  transition:border-color .15s;
+}
+.sfield input:focus{border-color:var(--gold);}
+.save-btn{
+  width:100%;background:var(--gold);color:var(--bg);
+  border:none;border-radius:var(--r);
+  padding:13px;font-family:'Syne',sans-serif;
+  font-size:14px;font-weight:800;letter-spacing:.02em;
+  cursor:pointer;transition:all .15s;margin-top:4px;
+}
+.save-btn:hover{background:var(--gold2);transform:translateY(-1px);}
+
+/* RECALC SUGGESTION */
+.recalc-box{
+  background:rgba(94,207,138,.07);
+  border:1px solid rgba(94,207,138,.25);
+  border-radius:var(--r);padding:14px 16px;
+  margin-top:12px;display:none;
+}
+.recalc-box.show{display:block;}
+.recalc-title{
+  font-size:12px;font-weight:700;
+  color:var(--green);margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.recalc-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:6px;margin-bottom:10px;
+}
+.recalc-item{
+  background:var(--s2);border-radius:var(--r2);
+  padding:8px;text-align:center;
+}
+.recalc-val{font-size:18px;font-weight:800;color:var(--green);}
+.recalc-lbl{font-family:'Inconsolata',monospace;font-size:8px;color:var(--text3);text-transform:uppercase;}
+.recalc-note{font-size:10px;color:var(--text3);line-height:1.5;margin-bottom:10px;}
+.recalc-btns{display:flex;gap:6px;}
+.recalc-apply{
+  flex:1;background:var(--green);color:var(--bg);
+  border:none;border-radius:var(--r2);
+  padding:9px;font-family:'Syne',sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .15s;
+}
+.recalc-apply:hover{opacity:.9;}
+.recalc-dismiss{
+  background:var(--s2);color:var(--text3);
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:9px 14px;font-family:'Syne',sans-serif;
+  font-size:12px;cursor:pointer;transition:all .15s;
+}
+.recalc-dismiss:hover{color:var(--text2);}
+
+/* ── EDITABLE MEALS ── */
+.meal-edit-btn{
+  background:none;border:1px solid var(--border);
+  border-radius:var(--r2);padding:3px 8px;
+  font-size:10px;color:var(--text3);cursor:pointer;
+  transition:all .15s;margin-left:4px;
+}
+.meal-edit-btn:hover{border-color:var(--gold);color:var(--gold);}
+.meal-edit-btn.del:hover{border-color:var(--red);color:var(--red);}
+.meal-edit-btn.swap:hover{border-color:var(--blue);color:var(--blue);}
+.meal-edit-form{
+  background:var(--s2);border-radius:var(--r2);
+  padding:12px;margin-top:8px;
+  display:none;flex-direction:column;gap:6px;
+  animation:fadeUp .2s ease;
+}
+.meal-edit-form.open{display:flex;}
+.edit-row{display:flex;gap:6px;}
+.edit-input{
+  flex:1;background:var(--s3);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);padding:7px 10px;
+  color:var(--text);font-family:'Inconsolata',monospace;
+  font-size:12px;outline:none;
+  transition:border-color .15s;
+}
+.edit-input:focus{border-color:var(--gold);}
+.edit-input-sm{
+  width:60px;flex:none;text-align:center;
+}
+.edit-save{
+  background:var(--gold);color:var(--bg);
+  border:none;border-radius:var(--r2);
+  padding:7px 12px;font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;cursor:pointer;
+}
+.edit-cancel{
+  background:var(--s3);color:var(--text3);
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:7px 10px;font-size:11px;cursor:pointer;
+}
+
+/* SWAP MODAL */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(8px);
+  z-index:500;display:none;
+  align-items:flex-end;justify-content:center;
+}
+.modal-overlay.open{display:flex;}
+.modal-sheet{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:var(--r) var(--r) 0 0;
+  width:100%;max-width:480px;
+  max-height:70vh;overflow:hidden;
+  display:flex;flex-direction:column;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{
+  from{transform:translateY(100%);}
+  to{transform:translateY(0);}
+}
+.modal-header{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:16px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.modal-title{font-size:14px;font-weight:800;}
+.modal-close{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:4px 10px;
+  color:var(--text3);cursor:pointer;font-size:12px;
+}
+.modal-body{overflow-y:auto;padding:12px;}
+.swap-item{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:10px 12px;
+  margin-bottom:6px;cursor:pointer;
+  transition:border-color .15s;
+}
+.swap-item:hover{border-color:var(--gold);}
+.swap-item-name{font-size:12px;font-weight:600;}
+.swap-item-desc{font-size:10px;color:var(--text3);margin-top:2px;}
+.swap-item-right{text-align:right;flex-shrink:0;}
+.swap-item-cal{font-size:16px;font-weight:800;color:var(--gold);}
+.swap-item-macros{font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);}
+
+/* ── FOODS DATABASE ── */
+.foods-search-wrap{
+  position:relative;margin-bottom:12px;
+}
+.foods-search{
+  width:100%;background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:var(--r);padding:11px 14px 11px 38px;
+  color:var(--text);font-family:'Syne',sans-serif;
+  font-size:13px;outline:none;
+  transition:border-color .15s;
+}
+.foods-search:focus{border-color:var(--gold);}
+.foods-search::placeholder{color:var(--text3);}
+.search-icon{
+  position:absolute;left:12px;top:50%;
+  transform:translateY(-50%);
+  font-size:14px;pointer-events:none;
+}
+.cat-pills{
+  display:flex;gap:5px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.cat-pill{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:16px;padding:5px 11px;
+  font-size:10px;font-weight:600;color:var(--text3);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.cat-pill.active{
+  background:rgba(200,169,110,.12);
+  border-color:var(--gold);color:var(--gold);
+}
+.food-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:8px;
+  overflow:hidden;transition:border-color .15s;
+}
+.food-card:hover{border-color:rgba(200,169,110,.3);}
+.food-card-header{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:11px 14px;
+  cursor:pointer;
+}
+.food-card-left{}
+.food-name{font-size:13px;font-weight:700;}
+.food-cat{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.08em;
+  margin-top:1px;
+}
+.food-card-right{display:flex;align-items:center;gap:8px;}
+.food-cal-badge{
+  font-size:16px;font-weight:800;color:var(--gold);
+}
+.food-per{font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);}
+.food-expand{color:var(--text3);font-size:10px;transition:transform .2s;}
+.food-expand.open{transform:rotate(180deg);}
+.food-detail{
+  display:none;padding:0 14px 12px;
+  border-top:1px solid var(--border);
+}
+.food-detail.open{display:block;}
+.food-macro-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:6px;margin:10px 0;
+}
+.fmg-item{
+  background:var(--s2);border-radius:var(--r2);
+  padding:8px;text-align:center;
+}
+.fmg-val{font-size:16px;font-weight:800;}
+.fmg-val.p{color:var(--orange);}
+.fmg-val.c{color:var(--gold);}
+.fmg-val.f{color:var(--green);}
+.fmg-val.cal{color:var(--text);}
+.fmg-label{font-family:'Inconsolata',monospace;font-size:8px;color:var(--text3);text-transform:uppercase;}
+.food-actions{display:flex;gap:6px;margin-top:8px;}
+.food-add-btn{
+  flex:1;background:var(--gold);color:var(--bg);
+  border:none;border-radius:var(--r2);
+  padding:8px;font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;cursor:pointer;
+  transition:all .15s;
+}
+.food-add-btn:hover{background:var(--gold2);}
+.food-fav-btn{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:8px 12px;
+  font-size:12px;cursor:pointer;transition:all .15s;
+}
+.food-fav-btn:hover{border-color:var(--gold);}
+.food-fav-btn.saved{border-color:var(--gold);background:rgba(200,169,110,.1);}
+.qty-row{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;
+}
+.qty-label{font-size:11px;color:var(--text3);flex-shrink:0;}
+.qty-input{
+  width:70px;background:var(--s2);
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:6px 8px;color:var(--text);
+  font-family:'Inconsolata',monospace;font-size:13px;
+  outline:none;text-align:center;
+  transition:border-color .15s;
+}
+.qty-input:focus{border-color:var(--gold);}
+.qty-unit{font-size:11px;color:var(--text3);}
+
+/* FAVOURITES */
+.fav-section{margin-top:16px;}
+.fav-empty{
+  text-align:center;padding:20px;
+  color:var(--text3);font-size:11px;
+  font-family:'Inconsolata',monospace;
+}
+
+.food-edit-values{
+  display:none;flex-direction:column;gap:6px;
+  padding:10px;margin-top:6px;
+  background:var(--s3);border-radius:var(--r2);
+  border:1px solid var(--border2);
+}
+.food-edit-values.open{display:flex;}
+.fev-title{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;color:var(--gold);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:2px;
+}
+.fev-row{display:flex;gap:5px;align-items:center;}
+.fev-label{font-size:10px;color:var(--text3);width:60px;flex-shrink:0;}
+.fev-input{
+  flex:1;background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:var(--r2);padding:6px 8px;
+  color:var(--text);font-family:'Inconsolata',monospace;
+  font-size:12px;font-weight:600;outline:none;
+  transition:border-color .15s;text-align:right;
+}
+.fev-input:focus{border-color:var(--gold);}
+.fev-unit{font-size:10px;color:var(--text3);width:20px;}
+.fev-note{font-size:9px;color:var(--text3);line-height:1.4;margin-top:2px;}
+.fev-btns{display:flex;gap:5px;margin-top:4px;}
+.fev-save{
+  flex:1;background:var(--gold);color:var(--bg);
+  border:none;border-radius:var(--r2);
+  padding:7px;font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;cursor:pointer;
+}
+.fev-reset{
+  background:var(--s2);color:var(--text3);
+  border:1px solid var(--border);border-radius:var(--r2);
+  padding:7px 10px;font-size:10px;cursor:pointer;
+}
+.food-custom-badge{
+  display:inline-block;
+  background:rgba(94,184,207,.1);
+  border:1px solid rgba(94,184,207,.25);
+  border-radius:8px;padding:1px 6px;
+  font-family:'Inconsolata',monospace;
+  font-size:8px;color:var(--blue);
+  margin-left:4px;letter-spacing:.04em;
+}
+
+/* ── SUPPLEMENTS PANEL ── */
+.supp-panel-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:10px;
+  overflow:hidden;transition:border-color .2s;
+}
+.supp-panel-card:hover{border-color:rgba(200,169,110,.25);}
+.supp-panel-header{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:13px 14px;
+}
+.supp-ph-left{display:flex;align-items:center;gap:10px;}
+.supp-toggle{
+  width:44px;height:26px;border-radius:13px;
+  background:var(--s3);border:1px solid var(--border2);
+  cursor:pointer;position:relative;
+  transition:all .25s;flex-shrink:0;
+}
+.supp-toggle.on{background:var(--green);border-color:var(--green);}
+.supp-toggle::after{
+  content:'';position:absolute;
+  top:3px;left:3px;
+  width:18px;height:18px;
+  border-radius:50%;background:var(--text3);
+  transition:all .25s;
+}
+.supp-toggle.on::after{left:21px;background:#fff;}
+.supp-pname{font-size:13px;font-weight:700;}
+.supp-ptiming{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;color:var(--text3);
+  margin-top:2px;
+}
+.supp-pbadge{
+  font-family:'Inconsolata',monospace;
+  font-size:9px;padding:2px 7px;
+  border-radius:10px;flex-shrink:0;
+}
+.supp-pbadge.hi{background:rgba(207,126,94,.15);color:var(--orange);border:1px solid rgba(207,126,94,.3);}
+.supp-pbadge.med{background:rgba(200,169,110,.1);color:var(--gold);border:1px solid rgba(200,169,110,.2);}
+.supp-pbadge.have{background:rgba(94,207,138,.1);color:var(--green);border:1px solid rgba(94,207,138,.2);}
+.supp-pbadge.sleep{background:rgba(94,184,207,.1);color:var(--blue);border:1px solid rgba(94,184,207,.2);}
+.supp-detail{
+  display:none;padding:0 14px 14px;
+  border-top:1px solid var(--border);
+}
+.supp-detail.open{display:block;}
+.supp-detail-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:6px;font-size:10px;margin:10px 0;
+}
+.supp-df{color:var(--text3);}
+.supp-df strong{color:var(--text2);}
+.supp-why-text{
+  font-size:11px;color:var(--text3);
+  line-height:1.6;padding-top:8px;
+  border-top:1px solid var(--border);
+}
+.supp-why-text strong{color:var(--text2);}
+
+/* DAILY SCHEDULE */
+.schedule-wrap{margin-bottom:14px;}
+.schedule-row{
+  display:flex;align-items:flex-start;
+  gap:12px;padding:8px 0;
+  border-bottom:1px solid var(--border);
+}
+.schedule-row:last-child{border-bottom:none;}
+.schedule-time{
+  font-family:'Inconsolata',monospace;
+  font-size:11px;font-weight:600;
+  color:var(--gold);width:56px;
+  flex-shrink:0;padding-top:1px;
+}
+.schedule-items{display:flex;flex-direction:column;gap:3px;}
+.schedule-item{
+  font-size:11px;color:var(--text2);
+  display:flex;align-items:center;gap:6px;
+}
+.schedule-dot{
+  width:6px;height:6px;border-radius:50%;
+  flex-shrink:0;
+}
+
+/* CAFFEINE MAP */
+.caff-map{
+  background:var(--s2);border-radius:var(--r);
+  padding:14px;margin-bottom:14px;
+}
+.caff-row{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:6px 0;
+  border-bottom:1px solid var(--border);
+  font-size:11px;
+}
+.caff-row:last-child{border-bottom:none;}
+.caff-source{color:var(--text2);}
+.caff-time{font-family:'Inconsolata',monospace;font-size:10px;color:var(--text3);}
+.caff-mg{font-family:'Inconsolata',monospace;font-size:12px;font-weight:600;color:var(--orange);}
+.caff-total{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  padding:8px 10px;margin-top:8px;
+  background:rgba(207,126,94,.08);
+  border:1px solid rgba(207,126,94,.2);
+  border-radius:var(--r2);
+  font-size:11px;
+}
+.caff-total-label{color:var(--text3);}
+.caff-total-val{font-family:'Inconsolata',monospace;font-size:14px;font-weight:700;color:var(--orange);}
+
+/* PROGRESS BAR */
+.supp-progress{
+  margin-top:10px;
+}
+.sp-label{
+  display:flex;justify-content:space-between;
+  font-size:11px;margin-bottom:6px;
+}
+.sp-label span{color:var(--text3);}
+.sp-label strong{color:var(--green);}
+.sp-bar-bg{
+  height:6px;background:var(--s3);
+  border-radius:3px;overflow:hidden;
+}
+.sp-bar-fill{
+  height:100%;background:var(--green);
+  border-radius:3px;transition:width .6s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--s1);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">Body Recomposition</div>
+    <h1 class="header-title">RECOMP<br><span>HQ</span></h1>
+    <div class="header-meta">
+      <div class="meta-chip active" id="chipDate"></div>
+      <div class="meta-chip">Day <span id="chipDay">1</span></div>
+      <div class="meta-chip" id="chipGoal">Recomp Mode</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today',this)">Today</button>
+    <button class="tab" onclick="switchTab('week',this)">Meals</button>
+    <button class="tab" onclick="switchTab('foods',this)">Foods</button>
+    <button class="tab" onclick="switchTab('supps',this)">Supps</button>
+    <button class="tab" onclick="switchTab('progress',this)">Progress</button>
+    <button class="tab" onclick="switchTab('plan',this)">Plan</button>
+    <button class="tab" onclick="switchTab('settings',this)">⚙️</button>
+  </div>
+
+  <!-- ═══ TODAY ═══ -->
+  <div class="panel active" id="panel-today">
+
+    <!-- COMPLIANCE -->
+    <div class="stitle">Today's Compliance</div>
+    <div class="compliance-grid" id="compGrid"></div>
+
+    <!-- STREAK -->
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);">7-Day Streak</div>
+        <div id="streakCount" style="font-family:'Inconsolata',monospace;font-size:11px;color:var(--gold);"></div>
+      </div>
+      <div class="streak-row" id="streakRow"></div>
+    </div>
+
+    <!-- CALORIES -->
+    <div class="stitle">Calories</div>
+    <div class="card">
+      <div class="cal-hero">
+        <div class="cal-ring">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle class="ring-track" cx="48" cy="48" r="44"/>
+            <circle class="ring-prog" id="ringProg" cx="48" cy="48" r="44"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-num" id="ringNum">0</div>
+            <div class="ring-sub">eaten</div>
+          </div>
+        </div>
+        <div class="cal-info">
+          <div class="cal-target-label">Daily Target</div>
+          <div class="cal-target-val"><span id="calTargetVal">2,673</span> kcal</div>
+          <div class="cal-remain ok" id="calRemain">2,673 remaining</div>
+        </div>
+      </div>
+      <!-- MACROS -->
+      <div class="macro-row">
+        <div class="macro-head">
+          <span class="macro-name p">Protein</span>
+          <span class="macro-nums"><strong id="pVal">0</strong>g / <span id="pTarget">155</span>g</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill p" id="pBar" style="width:0%"></div></div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-head">
+          <span class="macro-name c">Carbs</span>
+          <span class="macro-nums"><strong id="cVal">0</strong>g / <span id="cTarget">295</span>g</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill c" id="cBar" style="width:0%"></div></div>
+      </div>
+      <div class="macro-row" style="margin-bottom:0">
+        <div class="macro-head">
+          <span class="macro-name f">Fat</span>
+          <span class="macro-nums"><strong id="fVal">0</strong>g / <span id="fTarget">87</span>g</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill f" id="fBar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- WATER -->
+    <div class="stitle">Hydration</div>
+    <div class="card">
+      <div class="water-track" id="waterTrack"></div>
+      <div class="water-info">
+        <div>
+          <div class="water-val" id="waterVal">0.0L</div>
+          <div class="water-target">Target: 3.0 – 3.5L</div>
+        </div>
+        <button class="fbtn" onclick="resetWater()" style="background:var(--s2);color:var(--text3);font-size:10px;padding:6px 10px;">Reset</button>
+      </div>
+    </div>
+
+    <!-- LOG MEAL -->
+    <div class="stitle">Log Meal</div>
+    <div class="card">
+      <div class="meal-types" id="mealTypes">
+        <button class="mtype on" onclick="setMType(this,'Breakfast')">🌅 Breakfast</button>
+        <button class="mtype" onclick="setMType(this,'Lunch')">☀️ Lunch</button>
+        <button class="mtype" onclick="setMType(this,'Dinner')">🌙 Dinner</button>
+        <button class="mtype" onclick="setMType(this,'Snack')">⚡ Snack</button>
+      </div>
+      <div class="quick-label">Quick Add</div>
+      <div class="quick-wrap" id="quickWrap"></div>
+      <input class="finput" id="mName" placeholder="Meal name" type="text"/>
+      <div class="frow">
+        <input class="finput-sm" id="mCal" placeholder="kcal" type="number"/>
+        <input class="finput-sm" id="mP" placeholder="P" type="number"/>
+        <input class="finput-sm" id="mC" placeholder="C" type="number"/>
+        <input class="finput-sm" id="mF" placeholder="F" type="number"/>
+        <button class="fbtn" onclick="addMeal()">Add</button>
+      </div>
+      <div class="log-list" id="logList">
+        <div class="empty-state"><div class="empty-icon">🍽️</div>Nothing logged yet.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ MEALS ═══ -->
+  <div class="panel" id="panel-week">
+    <div class="stitle" style="margin-top:4px">7-Day Meal Plan</div>
+    <div id="weekGrid"></div>
+  </div>
+
+  <!-- ═══ FOODS DATABASE ═══ -->
+  <div class="panel" id="panel-foods">
+    <div class="stitle" style="margin-top:4px">Food Database</div>
+
+    <div class="foods-search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="foods-search" id="foodSearch" placeholder="Search ingredient..." oninput="filterFoods()" type="text"/>
+    </div>
+
+    <div class="cat-pills" id="catPills"></div>
+
+    <div id="foodsList"></div>
+
+    <div class="fav-section">
+      <div class="stitle">Saved Favourites</div>
+      <div id="favsList"></div>
+    </div>
+  </div>
+
+  <!-- SWAP MODAL -->
+  <div class="modal-overlay" id="swapModal" onclick="closeSwapModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">Swap Meal</div>
+        <button class="modal-close" onclick="closeSwapModalDirect()">✕ Close</button>
+      </div>
+      <div class="modal-body" id="swapModalBody"></div>
+    </div>
+  </div>
+  <div class="panel" id="panel-progress">
+
+    <div class="weight-banner">
+      <div class="wb-left">
+        <div class="wb-label">Starting Weight</div>
+        <div class="wb-sub">Goal: recomp, not weight loss</div>
+      </div>
+      <div class="wb-right">
+        <div class="wb-num" id="startWt">85</div>
+        <div class="wb-unit">kg start</div>
+      </div>
+    </div>
+
+    <!-- LOG WEIGHT -->
+    <div class="stitle">Log Weigh-In</div>
+    <div class="card">
+      <div class="frow" style="margin-bottom:0">
+        <input class="finput-sm" id="wtInput" placeholder="kg" type="number" step="0.1" style="flex:2;font-size:14px;"/>
+        <button class="fbtn" onclick="logWeight()">Log Weight</button>
+      </div>
+      <div class="trend-wrap" id="trendWrap">
+        <div class="trend-empty" id="trendEmpty">Log at least 2 weigh-ins to see trend</div>
+        <canvas class="trend-canvas" id="trendCanvas" style="display:none"></canvas>
+      </div>
+      <div class="weight-log-wrap" id="wtLog">
+        <div class="empty-state" style="padding:10px">No weigh-ins yet.</div>
+      </div>
+    </div>
+
+    <!-- INSIGHT -->
+    <div id="insightBox"></div>
+
+    <!-- RECALC SUGGESTION -->
+    <div class="recalc-box" id="recalcBox">
+      <div class="recalc-title">⚡ Updated Targets Available</div>
+      <div class="recalc-grid" id="recalcGrid"></div>
+      <div class="recalc-note" id="recalcNote"></div>
+      <div class="recalc-btns">
+        <button class="recalc-apply" onclick="applyRecalc()">Apply New Targets</button>
+        <button class="recalc-dismiss" onclick="dismissRecalc()">Keep Current</button>
+      </div>
+    </div>
+
+    <!-- COMPLIANCE HISTORY -->
+    <div class="stitle">Weekly Compliance</div>
+    <div class="card">
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">🟢 Protein &nbsp; 🏋️ Gym &nbsp; 💊 Supplements</div>
+      <div class="comp-week" id="compWeek"></div>
+    </div>
+
+  </div>
+
+  <!-- ═══ PLAN ═══ -->
+  <div class="panel" id="panel-plan">
+
+    <div class="stitle" style="margin-top:4px">Your Targets</div>
+    <div class="disc">Recomp mode: −200 kcal deficit. Enough to slowly lose fat, not enough to compromise muscle building. Scale weight may barely move — that's the goal.</div>
+    <div class="targets-grid">
+      <div class="tg-card">
+        <div class="tg-val gold" id="planCal">2,673</div>
+        <div class="tg-label">kcal</div>
+        <div class="tg-sub">daily target</div>
+      </div>
+      <div class="tg-card">
+        <div class="tg-val orange" id="planP">155g</div>
+        <div class="tg-label">protein</div>
+        <div class="tg-sub">priority #1</div>
+      </div>
+      <div class="tg-card">
+        <div class="tg-val blue">3.0L</div>
+        <div class="tg-label">water</div>
+        <div class="tg-sub">minimum</div>
+      </div>
+    </div>
+
+    <!-- TRAINING -->
+    <div class="stitle">Training Program</div>
+    <div class="disc"><strong style="color:var(--gold)">The plateau fix:</strong> Log every set. Beat last session by 1 rep or 2.5kg on at least one exercise. That's progressive overload — the entire game.</div>
+    <div id="trainingDays"></div>
+
+    <!-- RULES -->
+    <div class="stitle">Your 5 Rules</div>
+    <div id="rulesList"></div>
+
+    <!-- SNACKS -->
+    <div class="stitle">Snack Swaps</div>
+    <div id="snacksList"></div>
+
+    <!-- SUPPS -->
+    <div class="stitle">Supplement Stack</div>
+    <div class="disc">Supplements = the 1%. Food, training, sleep and consistency = 99%.</div>
+    <div id="suppsList"></div>
+
+  </div>
+
+  <!-- ═══ SUPPLEMENTS ═══ -->
+  <div class="panel" id="panel-supps">
+
+    <!-- DAILY PROGRESS -->
+    <div class="stitle" style="margin-top:4px">Today's Stack</div>
+    <div class="card" style="padding:14px 16px;">
+      <div class="supp-progress">
+        <div class="sp-label">
+          <span>Supplements taken today</span>
+          <strong id="suppProgressText">0 / 8</strong>
+        </div>
+        <div class="sp-bar-bg">
+          <div class="sp-bar-fill" id="suppProgressBar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLEMENT CARDS -->
+    <div class="stitle">Your Stack</div>
+    <div class="disc">Tap the toggle to mark as taken. Resets every day.</div>
+    <div id="suppPanelList"></div>
+
+    <!-- DAILY SCHEDULE -->
+    <div class="stitle">Daily Schedule</div>
+    <div class="card schedule-wrap" id="suppSchedule"></div>
+
+    <!-- CAFFEINE MAP -->
+    <div class="stitle">Caffeine Map</div>
+    <div class="disc">Your total daily caffeine across all sources. Safe ceiling is ~400mg.</div>
+    <div class="caff-map" id="caffMap"></div>
+
+  </div>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <div class="panel" id="panel-settings">
+
+    <div class="stitle" style="margin-top:4px">Your Targets</div>
+    <div class="disc">These are your active targets. Change them any time — changes apply immediately to Today's tracking.</div>
+
+    <div class="card">
+      <div class="settings-section">
+        <div class="settings-label">Calories & Macros</div>
+        <div class="settings-row">
+          <div class="sfield">
+            <div class="sfield-label">Daily Calories</div>
+            <input id="set-cals" type="number" placeholder="2673"/>
+          </div>
+          <div class="sfield">
+            <div class="sfield-label">Protein (g)</div>
+            <input id="set-protein" type="number" placeholder="155"/>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="sfield">
+            <div class="sfield-label">Carbs (g)</div>
+            <input id="set-carbs" type="number" placeholder="295"/>
+          </div>
+          <div class="sfield">
+            <div class="sfield-label">Fat (g)</div>
+            <input id="set-fat" type="number" placeholder="87"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-label">Personal Details (for recalculation)</div>
+        <div class="settings-row three">
+          <div class="sfield">
+            <div class="sfield-label">Start Weight (kg)</div>
+            <input id="set-startw" type="number" step="0.1" placeholder="85"/>
+          </div>
+          <div class="sfield">
+            <div class="sfield-label">Age</div>
+            <input id="set-age" type="number" placeholder="29"/>
+          </div>
+          <div class="sfield">
+            <div class="sfield-label">Height (cm)</div>
+            <input id="set-height" type="number" placeholder="183"/>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="sfield" style="grid-column:span 2">
+            <div class="sfield-label">Plan Start Date</div>
+            <input id="set-startdate" type="date" style="font-family:'Inconsolata',monospace;font-size:13px;color-scheme:dark;"/>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5;">
+          Sets day 1 of your plan. The day counter in the header counts from this date.
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+    <div class="stitle">Current Active Targets</div>
+    <div class="card" id="currentTargetsDisplay"></div>
+
+  </div>
+
+</div>
+<div class="bnav">
+  <button class="nbtn active" onclick="switchNav('today',this)">
+    <div class="nicon">📊</div><div class="nlabel">Today</div>
+  </button>
+  <button class="nbtn" onclick="switchNav('week',this)">
+    <div class="nicon">🍽️</div><div class="nlabel">Meals</div>
+  </button>
+  <button class="nbtn" onclick="switchNav('foods',this)">
+    <div class="nicon">🥗</div><div class="nlabel">Foods</div>
+  </button>
+  <button class="nbtn" onclick="switchNav('supps',this)">
+    <div class="nicon">💊</div><div class="nlabel">Supps</div>
+  </button>
+  <button class="nbtn" onclick="switchNav('progress',this)">
+    <div class="nicon">📈</div><div class="nlabel">Progress</div>
+  </button>
+  <button class="nbtn" onclick="switchNav('plan',this)">
+    <div class="nicon">📋</div><div class="nlabel">Plan</div>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+
+// ═══════════════════════════════════════════
+// DEFAULTS (used if no user settings saved)
+// ═══════════════════════════════════════════
+const DEFAULTS = {
+  cals:2673, protein:155, carbs:295, fat:87,
+  water:7, startWeight:85, age:29, height:183,
+  startDate: new Date('2026-03-29'),
+  startDateStr: '2026-03-29'
+};
+
+// Active targets — loaded from storage or defaults
+let BASE = {...DEFAULTS};
+
+// Pending recalc suggestion
+let pendingRecalc = null;
+
+const CHECKS = [
+  { id:'protein', icon:'🥚', label:'Protein Target', yes:'Hit it!', no:'Not yet' },
+  { id:'gym',     icon:'🏋️', label:'Gym Session',   yes:'Done!',  no:'Rest day' },
+  { id:'supps',   icon:'💊', label:'Creatine + Supps', yes:'Taken!', no:'Not yet' },
+];
+
+const QUICK = [
+  { name:'Shakshuka ×3 eggs',           type:'Breakfast', cal:480, p:30, c:42, f:20 },
+  { name:'Egg & Chickpea Bowl',         type:'Breakfast', cal:480, p:30, c:42, f:20 },
+  { name:'Oat & Egg Pancakes',          type:'Breakfast', cal:560, p:30, c:70, f:14 },
+  { name:'Black Bean Egg Tacos ×2',     type:'Breakfast', cal:520, p:30, c:52, f:18 },
+  { name:'Roasted Chickpea Bowl',       type:'Lunch',     cal:680, p:28, c:82, f:22 },
+  { name:'Lentil Fritter Bowl',         type:'Lunch',     cal:700, p:36, c:86, f:20 },
+  { name:'White Bean Bowl',             type:'Lunch',     cal:680, p:32, c:78, f:16 },
+  { name:'Legume Medallion Bowl',       type:'Lunch',     cal:720, p:36, c:88, f:22 },
+  { name:'Chickpea Shakshuka',          type:'Dinner',    cal:500, p:34, c:50, f:16 },
+  { name:'Red Lentil Dal + Rice',       type:'Dinner',    cal:560, p:28, c:82, f:10 },
+  { name:'Lentil Bolognese + Pasta',    type:'Dinner',    cal:500, p:36, c:70, f:8  },
+  { name:'Chickpea & Spinach Soup',     type:'Dinner',    cal:340, p:20, c:40, f:8  },
+  { name:'Egg Fried Rice',              type:'Dinner',    cal:480, p:28, c:60, f:14 },
+  { name:'Warm Protein Shake',          type:'Snack',     cal:180, p:25, c:14, f:4  },
+  { name:'2 Hard Boiled Eggs',          type:'Snack',     cal:160, p:13, c:1,  f:11 },
+  { name:'25g Dark Chocolate',          type:'Snack',     cal:140, p:2,  c:10, f:9  },
+  { name:'Roasted Chickpeas 30g',       type:'Snack',     cal:120, p:6,  c:14, f:4  },
+  { name:'3 × Beers 500ml',             type:'Snack',     cal:510, p:0,  c:45, f:0  },
+];
+
+const WEEK = [
+  { day:'Monday',   theme:'Mediterranean Monday 🌿', badges:[],
+    meals:[
+      { type:'Breakfast', name:'Warm Spiced Egg & Chickpea Bowl',      desc:'3 eggs scrambled + 80g chickpeas + cumin + turmeric + spinach + corn thins. Warm — no cold elements.',                     cal:480, p:30, c:42, f:20, batch:false },
+      { type:'Lunch ★',   name:'Lentil Fritter Power Bowl',            desc:'4 baked lentil fritters + basmati rice + roasted courgette + rocket + tahini + lemon. BIGGEST MEAL OF DAY.',              cal:680, p:36, c:88, f:18, batch:true  },
+      { type:'Dinner',    name:'Chickpea Shakshuka',                   desc:'1 can chickpeas + 3 eggs poached in spiced tomato + nutritional yeast + coriander. Light dinner.',                        cal:500, p:34, c:50, f:16, batch:true  },
+      { type:'Dessert',   name:'Warm Banana Cardamom Nice Cream ✨',   desc:'Frozen banana blended + pea protein + cinnamon + cardamom. Served at room temp.',                                         cal:220, p:22, c:28, f:3,  batch:false },
+    ]},
+  { day:'Tuesday',  theme:'Tex-Mex Tuesday 🌶️',    badges:[],
+    meals:[
+      { type:'Breakfast', name:'Warm Black Bean & Egg Tacos',          desc:'2 corn tortillas + black beans + 3 scrambled eggs + cumin + salsa. Warm, light, no cold dairy.',                          cal:520, p:30, c:52, f:18, batch:false },
+      { type:'Lunch ★',   name:'Roasted Chickpea & Rice Feast Bowl',   desc:'80g oven-roasted spiced chickpeas + basmati rice + roasted sweet potato + avocado + hemp seeds. BIGGEST MEAL.',          cal:720, p:28, c:96, f:22, batch:true  },
+      { type:'Dinner',    name:'Legume Medallions + Roasted Veg',      desc:'2 store-bought medallions + roasted courgette + spinach + olive oil + lemon. Light dinner.',                              cal:480, p:30, c:38, f:18, batch:false },
+      { type:'Dessert',   name:'Mango & Coconut Yoghurt Bowl',         desc:'Mango + coconut yoghurt + toasted coconut + fennel seeds.',                                                                cal:200, p:4,  c:28, f:8,  batch:false },
+    ]},
+  { day:'Wednesday',theme:'Asian Fusion Wednesday 🫚', badges:[],
+    meals:[
+      { type:'Breakfast', name:'Savoury Egg & Rice Bowl',              desc:'3 eggs + basmati rice + sesame oil + spring onions + hemp seeds + ginger + coconut aminos. Warm.',                        cal:500, p:28, c:56, f:16, batch:true  },
+      { type:'Lunch ★',   name:'Baked Lentil Fritter Bowl',            desc:'4 baked lentil fritters + basmati rice + rocket + roasted aubergine + pumpkin seeds + tahini. BIGGEST MEAL.',            cal:700, p:36, c:86, f:20, batch:true  },
+      { type:'Dinner',    name:'Red Lentil Dal + Basmati Rice',        desc:'Red lentils + coconut milk + ginger + turmeric + garam masala. Classic kitchari-adjacent. Light portion.',               cal:560, p:28, c:82, f:10, batch:true  },
+      { type:'Snack',     name:'Warm Choc Cardamom Protein Shake',     desc:'Pea protein + cocoa + warm oat milk + cinnamon + cardamom + ginger. No ice.',                                            cal:180, p:25, c:14, f:4,  batch:false },
+    ]},
+  { day:'Thursday', theme:'Italian Thursday 🍝',   badges:[],
+    meals:[
+      { type:'Breakfast', name:'Oat & Egg Pancakes ✨',                desc:'80g oats + 3 eggs + banana + cinnamon + cardamom. Coconut yoghurt on side. Warm.',                                        cal:560, p:30, c:70, f:14, batch:false },
+      { type:'Lunch ★',   name:'White Bean & Roasted Tomato Bowl',    desc:'White beans + oven-roasted cherry tomatoes + basil + olive oil + nutritional yeast + rice cakes. BIGGEST MEAL.',          cal:680, p:32, c:78, f:16, batch:false },
+      { type:'Dinner',    name:'Lentil Bolognese + Rice Pasta',        desc:'Green lentils + tomato + oregano + garlic + nutritional yeast. Light portion dinner.',                                    cal:500, p:36, c:70, f:8,  batch:true  },
+      { type:'Dessert',   name:'Stewed Pear + Cinnamon',               desc:'Warm stewed pear + cinnamon + cardamom. Pitta-cooling, Kapha-light. Genuinely delicious.',                               cal:120, p:1,  c:28, f:1,  batch:false },
+    ]},
+  { day:'Friday',   theme:'Middle Eastern Friday 🍺', badges:['beer'],
+    meals:[
+      { type:'Breakfast', name:'Ful Medames Egg Bowl',                 desc:'Fava beans + 2 poached eggs + olive oil + cumin + lemon + rocket. Warm, light.',                                          cal:420, p:26, c:36, f:16, batch:false },
+      { type:'Lunch ★',   name:'Roasted Chickpea Mezze Bowl',         desc:'80g oven-roasted spiced chickpeas + hummus + tabbouleh + olives + basmati rice + pumpkin seeds. BIGGEST MEAL.',           cal:680, p:28, c:82, f:22, batch:true  },
+      { type:'Dinner',    name:'Baked Lentil Fritters + Egg + Salad', desc:'3 baked lentil fritters + 2 fried eggs + warm rocket + olive oil. Light — beer calories incoming.',                       cal:420, p:32, c:28, f:18, batch:false },
+      { type:'Alcohol',   name:'3 × Beers 🍺',                        desc:'3 × 500ml — Friday night. Factored into daily total.',                                                                     cal:510, p:0,  c:45, f:0,  batch:false },
+    ]},
+  { day:'Saturday', theme:'Soul Saturday 💪🍺',    badges:['gym','beer'],
+    meals:[
+      { type:'Breakfast', name:'Big Veggie Egg Scramble',              desc:'4 eggs + spinach + mushrooms + turmeric + hemp seeds + nutritional yeast. Gym day — warm and protein-dense.',             cal:540, p:38, c:24, f:28, batch:false },
+      { type:'Lunch ★',   name:'Legume Medallion Power Bowl',         desc:'3 store-bought medallions + basmati rice + roasted sweet potato + rocket + tahini. Post-gym BIGGEST MEAL.',               cal:720, p:36, c:88, f:22, batch:false },
+      { type:'Post-Gym',  name:'Warm Protein Shake',                   desc:'Pea protein + warm oat milk + banana + cinnamon + cardamom. No ice.',                                                     cal:260, p:27, c:32, f:4,  batch:false },
+      { type:'Dinner',    name:'Chickpea & Spinach Soup',              desc:'Chickpeas + spinach + ginger + cumin + tomato broth. Light dinner — beer night.',                                         cal:340, p:20, c:40, f:8,  batch:true  },
+      { type:'Alcohol',   name:'3 × Beers 🍺',                        desc:'3 × 500ml — Saturday night. Factored into daily total.',                                                                   cal:510, p:0,  c:45, f:0,  batch:false },
+    ]},
+  { day:'Sunday',   theme:'Slow Sunday ☀️',        badges:[],
+    meals:[
+      { type:'Breakfast', name:'Shakshuka Sunday 🍱',                  desc:'3 eggs poached in spiced tomato + pepper + onion + nutritional yeast + corn thins. Batch the sauce.',                    cal:480, p:28, c:42, f:18, batch:true  },
+      { type:'Lunch ★',   name:'Roasted Chickpea Poke Bowl',          desc:'80g oven-roasted chickpeas + basmati rice + avocado + pickled ginger + sesame + nori. BIGGEST MEAL.',                    cal:660, p:26, c:86, f:18, batch:true  },
+      { type:'Dinner',    name:'Egg Fried Rice',                       desc:'3 eggs + basmati rice + frozen veg + sesame oil + ginger + hemp seeds. Light + early.',                                  cal:480, p:28, c:60, f:14, batch:false },
+      { type:'Dessert',   name:'Warm Banana Protein Shake ✨',         desc:'Pea protein + warm oat milk + banana + cinnamon. Gentle Sunday treat.',                                                   cal:220, p:25, c:28, f:4,  batch:false },
+    ]},
+];
+
+const TRAINING = [
+  { label:'Day A', name:'Push', badge:'push',
+    exercises:[
+      { name:'Bench Press',           target:'4 × 6–8 reps',  note:'Primary push — progressive overload priority' },
+      { name:'Overhead Press',        target:'3 × 8–10 reps', note:'Shoulder & upper chest' },
+      { name:'Incline DB Press',      target:'3 × 10–12 reps',note:'Upper chest volume' },
+      { name:'Tricep Pushdown',       target:'3 × 12–15 reps',note:'Arm finisher' },
+    ]},
+  { label:'Day B', name:'Pull', badge:'pull',
+    exercises:[
+      { name:'Barbell / Cable Row',   target:'4 × 6–8 reps',  note:'Primary pull — progressive overload priority' },
+      { name:'Lat Pulldown / Pull-up',target:'3 × 8–10 reps', note:'Lat width' },
+      { name:'Face Pulls',            target:'3 × 15 reps',   note:'Rear delt & rotator cuff health' },
+      { name:'Bicep Curl',            target:'3 × 12–15 reps',note:'Arm finisher' },
+    ]},
+  { label:'Day C', name:'Legs', badge:'legs',
+    exercises:[
+      { name:'Squat',                 target:'4 × 6–8 reps',  note:'King of leg exercises — progressive overload priority' },
+      { name:'Leg Press',             target:'3 × 8–10 reps', note:'Quad volume without spinal load' },
+      { name:'Romanian Deadlift',     target:'3 × 8–10 reps', note:'Hamstrings & glutes — fixes imbalance' },
+      { name:'Leg Curl',              target:'3 × 10–12 reps',note:'Hamstring isolation' },
+      { name:'Leg Extension',         target:'3 × 12–15 reps',note:'Quad isolation finisher' },
+      { name:'Lunges',                target:'2 × 12 each leg',note:'Unilateral stability — optional if time short' },
+    ]},
+];
+
+const RULES = [
+  { title:'Every meal needs a protein anchor',
+    body:'Vegetarian, dairy-free, soy-free, now falafel-free. Before every meal ask: where is my protein? Eggs, legumes, lentil fritters, roasted chickpeas, medallions, pea protein. No plate without one.' },
+  { title:'Lunch is your biggest meal — always',
+    body:'Pitta-Kapha protocol: your digestive fire peaks at midday. Make lunch your largest meal every single day. Light breakfast, big lunch, light dinner. This alone will improve your energy crashes and Kapha metabolism.' },
+  { title:'Progressive overload or it doesn\'t count',
+    body:'Same weights, same reps = zero muscle stimulus. Every session, beat last time by 1 rep or 2.5kg on at least one exercise. Write it in your phone. This is how you break a 1-year plateau.' },
+  { title:'Beer stays on Friday and Saturday — dinner earns it',
+    body:'510 kcal of beer is factored in both nights. Dinner those nights is always light and protein-focused — fritters + eggs or soup. You don\'t drink less, you eat smarter around it.' },
+  { title:'Warm food, warm drinks — always',
+    body:'Pitta-Kapha protocol: cold food and iced drinks extinguish your digestive fire and increase Kapha accumulation directly. Protein shake = warm oat milk + cardamom + cinnamon. No ice. Ever.' },
+];
+
+const SNACKS = [
+  { name:'25g Dark Choc (85%+)',          why:'Same ritual, more satisfying, less sugar crash. Pitta-cooling.',           cal:140 },
+  { name:'2 Hard Boiled Eggs',            why:'Prep Sunday. 13g protein. Kills real hunger. Zero effort.',                cal:160 },
+  { name:'Medjool Date + Almond Butter',  why:'Naturally sweet, rich, genuinely delicious. Warm the date slightly.',      cal:150 },
+  { name:'30g Oven-Roasted Chickpeas',    why:'Crunchy + savoury. Kapha-friendly — baked not fried. Desk drawer staple.', cal:120 },
+  { name:'Warm Pea Protein Shake',        why:'Cocoa + warm oat milk + cardamom + cinnamon. 25g protein. No ice ever.',   cal:180 },
+  { name:'Stewed Apple + Cinnamon',       why:'Warm, sweet, Pitta-cooling and Kapha-light. Genuinely satisfying.',        cal:100 },
+];
+
+const SUPPS = [
+  { name:'Pea Protein Isolate', pri:'hi', priLabel:'⚡ High Priority',
+    dose:'1 scoop (25g protein)', timing:'Post-gym or mid-afternoon — warm with oat milk',
+    why:'Structural to your plan. Food alone = ~90-110g protein. Shake closes gap to 155g. Always warm — no ice for Pitta-Kapha.',
+    product:'MyProtein Pea Isolate or Bulk Powders' },
+  { name:'Creatine Monohydrate ✅', pri:'hi', priLabel:'✅ Already Taking',
+    dose:'3-5g every single day', timing:'Any time with a meal — consistency matters more than timing',
+    why:'You\'re already taking this — just confirm it\'s daily not gym-days-only. Full muscle saturation takes 4-6 weeks of daily dosing. This is the single most important supplement for breaking your plateau.',
+    product:'Already have it — just take it every day' },
+  { name:'Ashwagandha (KSM-66)', pri:'hi', priLabel:'⚡ Pitta-Kapha Priority',
+    dose:'300-600mg daily', timing:'Morning with breakfast or before bed',
+    why:'Adaptogen that reduces cortisol, supports testosterone and improves gym recovery. Directly addresses your motivation/energy dip pattern. Balances both Pitta and Kapha without aggravating either.',
+    product:'KSM-66 Ashwagandha — Nootropics Depot or Bulk Powders' },
+  { name:'Triphala', pri:'hi', priLabel:'⚡ Kapha Essential',
+    dose:'½ tsp powder or 1-2 capsules', timing:'Warm water 30 min before bed',
+    why:'Most important Ayurvedic supplement for Kapha types. Supports digestion, gentle daily detox, and skin clarity. Directly addresses Kapha accumulation and the nasal congestion pattern.',
+    product:'Organic India Triphala or Banyan Botanicals — cheap and widely available' },
+  { name:'Magnesium (Workout) ✅', pri:'med', priLabel:'✅ Already Taking',
+    dose:'Your current dose', timing:'Morning — keep this exactly as is',
+    why:'Oxide or citrate form is doing its job for muscle function and cramp prevention during training. You\'re taking it at the right time. Nothing to change here.',
+    product:'Already have it — continue as normal' },
+  { name:'Magnesium Glycinate — NEW', pri:'med', priLabel:'💤 Sleep Gap',
+    dose:'300-400mg elemental magnesium glycinate', timing:'30-60 min before bed — separate from morning mag',
+    why:'Your morning workout magnesium and this are different things. Glycinate has a glycine molecule that is calming and sleep-promoting. Directly addresses your 6-7h sleep quality and stress/cortisol spikes. Your current form does not do this job.',
+    product:'Bulk Powders Magnesium Bisglycinate — very cheap' },
+  { name:'Algae Omega-3 (DHA+EPA)', pri:'med', priLabel:'✓ Recommended',
+    dose:'250-500mg DHA+EPA', timing:'With lunch — biggest meal',
+    why:'No fish = low omega-3. Reduces inflammation (Pitta), supports joint health for running and lifting, improves recovery.',
+    product:'Testa Algae Omega-3 or Opti3 — fully vegetarian' },
+  { name:'Vitamin D3 + K2', pri:'med', priLabel:'✓ Recommended',
+    dose:'2,000 IU D3 + 100mcg K2', timing:'Morning with breakfast (fat soluble)',
+    why:'Likely deficient without significant sun. Low D3 = low mood, poor recovery, reduced testosterone.',
+    product:'BetterYou D3+K2 spray' },
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+
+function loadState(){
+  try{
+    const s = localStorage.getItem('recomphq_v2');
+    if(s) return JSON.parse(s);
+  }catch(e){}
+  return {
+    todayLog:[], todayWater:0, todayChecks:{},
+    weights:[], compHistory:{},
+    lastDate: todayStr(),
+    userSettings: null,
+    customWeek: null,
+    favFoods: [],
+    foodOverrides: {}
+  };
+}
+
+function applyUserSettings(){
+  if(S.userSettings){
+    BASE.cals        = S.userSettings.cals        || DEFAULTS.cals;
+    BASE.protein     = S.userSettings.protein     || DEFAULTS.protein;
+    BASE.carbs       = S.userSettings.carbs       || DEFAULTS.carbs;
+    BASE.fat         = S.userSettings.fat         || DEFAULTS.fat;
+    BASE.startWeight = S.userSettings.startWeight || DEFAULTS.startWeight;
+    BASE.age         = S.userSettings.age         || DEFAULTS.age;
+    BASE.height      = S.userSettings.height      || DEFAULTS.height;
+    if(S.userSettings.startDateStr){
+      BASE.startDateStr = S.userSettings.startDateStr;
+      BASE.startDate    = new Date(S.userSettings.startDateStr+'T12:00:00');
+    }
+  }
+}
+
+let S = loadState();
+let selectedType = 'Breakfast';
+
+function save(){ localStorage.setItem('recomphq_v2', JSON.stringify(S)); }
+
+function todayStr(){
+  return new Date().toISOString().split('T')[0];
+}
+
+function checkNewDay(){
+  const t = todayStr();
+  if(S.lastDate !== t){
+    S.todayLog=[]; S.todayWater=0; S.todayChecks={};
+    S.lastDate=t;
+    save();
+  }
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+
+function init(){
+  checkNewDay();
+  applyUserSettings();
+  setHeader();
+  buildCompliance();
+  buildStreak();
+  buildWater();
+  buildQuick();
+  buildWeekGrid();
+  buildFoodsPanel();
+  buildTraining();
+  buildRules();
+  buildSnacks();
+  buildSupps();
+  buildSuppsPanel();
+  buildCompHistory();
+  renderTotals();
+  renderLog();
+  renderWeightLog();
+  renderInsight();
+  drawTrend();
+  populateSettingsForm();
+  renderCurrentTargets();
+  // First launch nudge — prompt to set start date if not configured
+  if(!S.userSettings || !S.userSettings.startDateStr){
+    setTimeout(()=>showToast('⚙️ Set your start date in Settings'), 1200);
+  }
+}
+
+function setHeader(){
+  const now = new Date();
+  const opts={weekday:'short',month:'short',day:'numeric'};
+  document.getElementById('chipDate').textContent = now.toLocaleDateString('en-GB',opts);
+  // If no start date set yet, show today as day 1 and prompt user to set it
+  const startDate = BASE.startDate || new Date();
+  const diff = Math.max(1, Math.floor((now-startDate)/(86400000))+1);
+  document.getElementById('chipDay').textContent = diff;
+  document.getElementById('startWt').textContent = BASE.startWeight;
+}
+
+// ═══════════════════════════════════════════
+// TABS / NAV
+// ═══════════════════════════════════════════
+
+function switchTab(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+function switchNav(id, btn){
+  switchTab(id, null);
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>{
+    if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes("'"+id+"'")) t.classList.add('active');
+  });
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// COMPLIANCE
+// ═══════════════════════════════════════════
+
+function buildCompliance(){
+  const grid = document.getElementById('compGrid');
+  grid.innerHTML = CHECKS.map(c=>{
+    const done = !!S.todayChecks[c.id];
+    return `<div class="check-card${done?' done':''}" onclick="toggleCheck('${c.id}',this)">
+      <div class="check-icon">${c.icon}</div>
+      <div class="check-label">${c.label}</div>
+      <div class="check-status">${done?c.yes:c.no}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(id, el){
+  S.todayChecks[id] = !S.todayChecks[id];
+  // save to history
+  const t = todayStr();
+  if(!S.compHistory[t]) S.compHistory[t]={};
+  S.compHistory[t][id] = S.todayChecks[id];
+  save();
+  buildCompliance();
+  buildStreak();
+  buildCompHistory();
+  const c = CHECKS.find(x=>x.id===id);
+  showToast(S.todayChecks[id] ? c.yes+' ✓' : 'Unmarked');
+}
+
+// ═══════════════════════════════════════════
+// STREAK
+// ═══════════════════════════════════════════
+
+function buildStreak(){
+  const row = document.getElementById('streakRow');
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  let streak=0;
+  // count consecutive days with at least protein checked
+  const allDays = Object.keys(S.compHistory).sort().reverse();
+  for(const d of allDays){
+    if(S.compHistory[d] && S.compHistory[d].protein) streak++;
+    else break;
+  }
+  document.getElementById('streakCount').textContent = streak+' day streak 🔥';
+
+  row.innerHTML = days.map(d=>{
+    const h = S.compHistory[d]||{};
+    const hits = Object.values(h).filter(Boolean).length;
+    const cls = hits===3?'hit':hits>0?'partial':'';
+    const label = new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'narrow'});
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+      <div class="streak-dot ${cls}"></div>
+      <div style="font-family:'Inconsolata',monospace;font-size:8px;color:var(--text3)">${label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// WATER
+// ═══════════════════════════════════════════
+
+function buildWater(){
+  const t=document.getElementById('waterTrack');
+  t.innerHTML='';
+  for(let i=0;i<BASE.water;i++){
+    const g=document.createElement('div');
+    g.className='wglass'+(i<S.todayWater?' on':'');
+    g.innerHTML='<div class="wfill"></div>';
+    g.onclick=()=>{ S.todayWater=i<S.todayWater?i:i+1; save(); buildWater(); };
+    t.appendChild(g);
+  }
+  document.getElementById('waterVal').textContent=(S.todayWater*.5).toFixed(1)+'L';
+}
+
+function resetWater(){ S.todayWater=0; save(); buildWater(); }
+
+// ═══════════════════════════════════════════
+// MEAL LOG
+// ═══════════════════════════════════════════
+
+function setMType(btn, type){
+  selectedType=type;
+  document.querySelectorAll('.mtype').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  buildQuick();
+}
+
+function buildQuick(){
+  const w=document.getElementById('quickWrap');
+  const filtered=QUICK.filter(m=>m.type===selectedType);
+  w.innerHTML=filtered.map(m=>
+    `<button class="qpill" onclick='quickAdd(${JSON.stringify(m)})'>${m.name} · ${m.cal}kcal</button>`
+  ).join('');
+}
+
+function quickAdd(m){
+  S.todayLog.push({id:Date.now(),name:m.name,type:m.type,cal:m.cal,p:m.p,c:m.c,f:m.f});
+  save(); renderTotals(); renderLog();
+  showToast('Added: '+m.name);
+}
+
+function addMeal(){
+  const name=document.getElementById('mName').value.trim();
+  const cal=parseInt(document.getElementById('mCal').value)||0;
+  const p=parseInt(document.getElementById('mP').value)||0;
+  const c=parseInt(document.getElementById('mC').value)||0;
+  const f=parseInt(document.getElementById('mF').value)||0;
+  if(!name||!cal){showToast('Add name + calories');return;}
+  S.todayLog.push({id:Date.now(),name,type:selectedType,cal,p,c,f});
+  save(); renderTotals(); renderLog();
+  ['mName','mCal','mP','mC','mF'].forEach(id=>document.getElementById(id).value='');
+  showToast('Logged ✓');
+}
+
+function deleteMeal(id){
+  S.todayLog=S.todayLog.filter(m=>m.id!==id);
+  save(); renderTotals(); renderLog();
+}
+
+function renderLog(){
+  const list=document.getElementById('logList');
+  if(!S.todayLog.length){
+    list.innerHTML='<div class="empty-state"><div class="empty-icon">🍽️</div>Nothing logged yet.</div>';
+    return;
+  }
+  list.innerHTML=S.todayLog.map(m=>`
+    <div class="log-item">
+      <div class="li-left">
+        <div class="li-name">${m.name}</div>
+        <div class="li-meta">${m.type} · P${m.p} C${m.c} F${m.f}</div>
+      </div>
+      <div class="li-right">
+        <div class="li-cals">${m.cal}</div>
+        <button class="li-del" onclick="deleteMeal(${m.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderTotals(){
+  const tot=S.todayLog.reduce((a,m)=>({
+    cal:a.cal+m.cal, p:a.p+m.p, c:a.c+m.c, f:a.f+m.f
+  }),{cal:0,p:0,c:0,f:0});
+
+  const target=BASE.cals;
+  const pct=Math.min(tot.cal/target,1);
+  const circ=276.46;
+  const prog=document.getElementById('ringProg');
+  prog.style.strokeDashoffset=circ-(pct*circ);
+  prog.className='ring-prog'+(tot.cal>target?' over':'');
+  document.getElementById('ringNum').textContent=tot.cal;
+
+  const rem=target-tot.cal;
+  const remEl=document.getElementById('calRemain');
+  if(rem<0){
+    remEl.textContent=Math.abs(rem)+' over';
+    remEl.className='cal-remain over';
+  } else if(rem<300){
+    remEl.textContent=rem+' remaining';
+    remEl.className='cal-remain warn';
+  } else {
+    remEl.textContent=rem.toLocaleString()+' remaining';
+    remEl.className='cal-remain ok';
+  }
+
+  document.getElementById('pVal').textContent=tot.p;
+  document.getElementById('cVal').textContent=tot.c;
+  document.getElementById('fVal').textContent=tot.f;
+  document.getElementById('pBar').style.width=Math.min(100,tot.p/BASE.protein*100)+'%';
+  document.getElementById('cBar').style.width=Math.min(100,tot.c/BASE.carbs*100)+'%';
+  document.getElementById('fBar').style.width=Math.min(100,tot.f/BASE.fat*100)+'%';
+
+  // Update plan targets display
+  document.getElementById('calTargetVal').textContent=target.toLocaleString();
+  document.getElementById('planCal').textContent=target.toLocaleString();
+  document.getElementById('planP').textContent=BASE.protein+'g';
+  document.getElementById('pTarget').textContent=BASE.protein;
+  document.getElementById('cTarget').textContent=BASE.carbs;
+  document.getElementById('fTarget').textContent=BASE.fat;
+}
+
+// ═══════════════════════════════════════════
+// WEIGHT + TREND
+// ═══════════════════════════════════════════
+
+function logWeight(){
+  const v=parseFloat(document.getElementById('wtInput').value);
+  if(!v||v<40||v>250){showToast('Enter valid weight');return;}
+  S.weights.unshift({date:todayStr(),w:v});
+  save(); renderWeightLog(); renderInsight(); drawTrend();
+  document.getElementById('wtInput').value='';
+  showToast('Logged: '+v+'kg');
+  // Show recalc suggestion after every 3rd weigh-in or if weight changed >1kg
+  const prev = S.weights.length > 1 ? S.weights[1].w : BASE.startWeight;
+  if(Math.abs(v - prev) >= 0.8 || S.weights.length % 3 === 0){
+    setTimeout(()=>showRecalcSuggestion(v), 400);
+  }
+}
+
+function renderWeightLog(){
+  const c=document.getElementById('wtLog');
+  if(!S.weights.length){
+    c.innerHTML='<div class="empty-state" style="padding:10px">No weigh-ins yet.</div>';
+    return;
+  }
+  c.innerHTML=S.weights.map((e,i)=>{
+    const prev=S.weights[i+1];
+    let diff='';
+    if(prev){
+      const d=e.w-prev.w;
+      const sign=d>0?'+':'';
+      const cls=d<0?'dn':'up';
+      diff=`<div class="wlog-diff ${cls}">${sign}${d.toFixed(1)}kg</div>`;
+    } else {
+      const d=e.w-BASE.startWeight;
+      const sign=d>0?'+':'';
+      const cls=d<=0?'dn':'up';
+      diff=`<div class="wlog-diff ${cls}">${sign}${d.toFixed(1)} from start</div>`;
+    }
+    return `<div class="wlog-item">
+      <div><div class="wlog-date">${e.date}</div>${diff}</div>
+      <div class="wlog-val">${e.w}kg</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInsight(){
+  const box=document.getElementById('insightBox');
+  if(S.weights.length<3){box.innerHTML='';return;}
+  const recent=S.weights.slice(0,Math.min(7,S.weights.length));
+  const oldest=recent[recent.length-1].w;
+  const newest=recent[0].w;
+  const diff=newest-oldest;
+  const days=S.weights.length;
+  let msg='';
+  if(Math.abs(diff)<0.5){
+    msg=`<strong>Weight is stable (${diff>=0?'+':''}${diff.toFixed(1)}kg over ${days} entries).</strong> This is exactly what recomp looks like. Check the mirror and your strength numbers — those tell the real story.`;
+  } else if(diff<-1.5){
+    msg=`<strong>Losing ${Math.abs(diff).toFixed(1)}kg over ${days} entries.</strong> You're in a larger deficit than planned. Consider adding 150–200 kcal to one meal per day to stay closer to maintenance and maximise muscle building.`;
+  } else if(diff>1){
+    msg=`<strong>Up ${diff.toFixed(1)}kg over ${days} entries.</strong> Could be muscle, could be water, could be a slight surplus. Monitor for another 2 weeks before adjusting — short-term fluctuations are normal.`;
+  } else {
+    msg=`<strong>${diff>=0?'+':''}${diff.toFixed(1)}kg over ${days} entries.</strong> Small fluctuation — within normal range. Stay the course and keep logging.`;
+  }
+  box.innerHTML=`<div class="insight">📊 ${msg}</div>`;
+}
+
+function drawTrend(){
+  const canvas=document.getElementById('trendCanvas');
+  const empty=document.getElementById('trendEmpty');
+  if(S.weights.length<2){
+    canvas.style.display='none';
+    empty.style.display='flex';
+    return;
+  }
+  canvas.style.display='block';
+  empty.style.display='none';
+
+  const dpr=window.devicePixelRatio||1;
+  const wrap=document.getElementById('trendWrap');
+  const W=wrap.clientWidth-24;
+  const H=100;
+  canvas.width=W*dpr;
+  canvas.height=H*dpr;
+  canvas.style.width=W+'px';
+  canvas.style.height=H+'px';
+
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+
+  const pts=[...S.weights].reverse();
+  const vals=pts.map(p=>p.w);
+  const mn=Math.min(...vals)-1;
+  const mx=Math.max(...vals)+1;
+
+  const pad={l:8,r:8,t:10,b:10};
+  const gw=W-pad.l-pad.r;
+  const gh=H-pad.t-pad.b;
+
+  const x=(i)=>pad.l+(i/(pts.length-1))*gw;
+  const y=(v)=>pad.t+(1-(v-mn)/(mx-mn))*gh;
+
+  // Grid line at start weight
+  const sy=y(BASE.startWeight);
+  ctx.strokeStyle='rgba(200,169,110,0.12)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(pad.l,sy);ctx.lineTo(W-pad.r,sy);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Area fill
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(vals[0]));
+  for(let i=1;i<pts.length;i++) ctx.lineTo(x(i),y(vals[i]));
+  ctx.lineTo(x(pts.length-1),H);
+  ctx.lineTo(x(0),H);
+  ctx.closePath();
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(200,169,110,0.15)');
+  grad.addColorStop(1,'rgba(200,169,110,0)');
+  ctx.fillStyle=grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(vals[0]));
+  for(let i=1;i<pts.length;i++) ctx.lineTo(x(i),y(vals[i]));
+  ctx.strokeStyle='rgba(200,169,110,0.8)';
+  ctx.lineWidth=2;
+  ctx.lineJoin='round';
+  ctx.stroke();
+
+  // Dots
+  pts.forEach((p,i)=>{
+    ctx.beginPath();
+    ctx.arc(x(i),y(p.w),3,0,Math.PI*2);
+    ctx.fillStyle='#c8a96e';
+    ctx.fill();
+  });
+
+  // Labels
+  ctx.fillStyle='rgba(136,136,168,0.7)';
+  ctx.font=`${9*dpr/dpr}px Inconsolata`;
+  ctx.textAlign='left';
+  ctx.fillText(mx.toFixed(1),pad.l,pad.t+8);
+  ctx.textAlign='right';
+  ctx.fillText(mn.toFixed(1),W-pad.r,H-pad.b);
+}
+
+// ═══════════════════════════════════════════
+// COMPLIANCE HISTORY
+// ═══════════════════════════════════════════
+
+function buildCompHistory(){
+  const c=document.getElementById('compWeek');
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  c.innerHTML=days.map(d=>{
+    const h=S.compHistory[d]||{};
+    const label=new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'narrow'});
+    const pips=['protein','gym','supps'].map(k=>
+      `<div class="comp-pip${h[k]?' hit':''}"></div>`
+    ).join('');
+    return `<div class="comp-day">
+      <div class="comp-day-label">${label}</div>
+      <div class="comp-pips">${pips}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// WEEK GRID — EDITABLE
+// ═══════════════════════════════════════════
+
+function buildWeekGrid(){
+  const g=document.getElementById('weekGrid');
+  // Load custom week from state or use defaults
+  const weekData = S.customWeek || WEEK;
+  g.innerHTML=weekData.map((day,di)=>{
+    const badges=day.badges.map(b=>
+      `<span class="wdc-badge ${b}">${b==='beer'?'🍺 Beer':b==='gym'?'💪 Gym':b}</span>`
+    ).join('');
+    const meals=day.meals.map((m,mi)=>`
+      <div class="meal-entry" id="meal-${di}-${mi}">
+        <div class="me-left">
+          <div class="me-tag">${m.type}</div>
+          <div class="me-name">${m.name}</div>
+          <div class="me-desc">${m.desc}</div>
+          ${m.batch?'<span class="me-batch">🍱 Batch Cook</span>':''}
+        </div>
+        <div class="me-right">
+          <div class="me-cals">${m.cal}</div>
+          <div class="me-macros">P${m.p} C${m.c} F${m.f}</div>
+          <div style="display:flex;gap:3px;margin-top:4px;justify-content:flex-end">
+            <button class="meal-edit-btn" onclick="openEditForm(${di},${mi})">✏️</button>
+            <button class="meal-edit-btn swap" onclick="openSwapModal(${di},${mi})">🔄</button>
+            <button class="meal-edit-btn del" onclick="deleteMealFromPlan(${di},${mi})">🗑️</button>
+          </div>
+        </div>
+      </div>
+      <div class="meal-edit-form" id="editform-${di}-${mi}">
+        <input class="edit-input" id="en-${di}-${mi}" placeholder="Meal name" value="${m.name}" type="text"/>
+        <input class="edit-input" id="ed-${di}-${mi}" placeholder="Description" value="${m.desc}" type="text"/>
+        <div class="edit-row">
+          <input class="edit-input edit-input-sm" id="ec-${di}-${mi}" placeholder="kcal" value="${m.cal}" type="number"/>
+          <input class="edit-input edit-input-sm" id="ep-${di}-${mi}" placeholder="P" value="${m.p}" type="number"/>
+          <input class="edit-input edit-input-sm" id="ecc-${di}-${mi}" placeholder="C" value="${m.c}" type="number"/>
+          <input class="edit-input edit-input-sm" id="ef-${di}-${mi}" placeholder="F" value="${m.f}" type="number"/>
+          <button class="edit-save" onclick="saveMealEdit(${di},${mi})">Save</button>
+          <button class="edit-cancel" onclick="closeEditForm(${di},${mi})">✕</button>
+        </div>
+      </div>`).join('');
+    return `<div class="week-day-card">
+      <div class="wdc-header" onclick="toggleWDay(this)">
+        <div class="wdc-left">
+          <div class="wdc-day">${day.day}</div>
+          <div class="wdc-theme">${day.theme}</div>
+        </div>
+        <div class="wdc-right">
+          ${badges}
+          <span class="wdc-arrow">▾</span>
+        </div>
+      </div>
+      <div class="wdc-body">
+        ${meals}
+        <button style="width:100%;margin-top:8px;background:var(--s2);border:1px dashed var(--border);border-radius:var(--r2);padding:8px;color:var(--text3);font-size:11px;cursor:pointer;" onclick="addMealToPlan(${di})">+ Add Meal</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleWDay(h){
+  const body=h.nextElementSibling;
+  const arrow=h.querySelector('.wdc-arrow');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function getWeekData(){
+  if(!S.customWeek){
+    S.customWeek = JSON.parse(JSON.stringify(WEEK));
+  }
+  return S.customWeek;
+}
+
+function openEditForm(di,mi){
+  document.getElementById(`editform-${di}-${mi}`).classList.add('open');
+}
+function closeEditForm(di,mi){
+  document.getElementById(`editform-${di}-${mi}`).classList.remove('open');
+}
+
+function saveMealEdit(di,mi){
+  const w=getWeekData();
+  w[di].meals[mi].name = document.getElementById(`en-${di}-${mi}`).value||w[di].meals[mi].name;
+  w[di].meals[mi].desc = document.getElementById(`ed-${di}-${mi}`).value||w[di].meals[mi].desc;
+  w[di].meals[mi].cal  = parseInt(document.getElementById(`ec-${di}-${mi}`).value)||w[di].meals[mi].cal;
+  w[di].meals[mi].p    = parseInt(document.getElementById(`ep-${di}-${mi}`).value)||0;
+  w[di].meals[mi].c    = parseInt(document.getElementById(`ecc-${di}-${mi}`).value)||0;
+  w[di].meals[mi].f    = parseInt(document.getElementById(`ef-${di}-${mi}`).value)||0;
+  S.customWeek=w; save(); buildWeekGrid();
+  showToast('Meal updated ✓');
+}
+
+function deleteMealFromPlan(di,mi){
+  const w=getWeekData();
+  w[di].meals.splice(mi,1);
+  S.customWeek=w; save(); buildWeekGrid();
+  showToast('Meal removed');
+}
+
+function addMealToPlan(di){
+  const w=getWeekData();
+  w[di].meals.push({
+    type:'Custom',name:'New Meal',desc:'Tap ✏️ to edit',
+    cal:0,p:0,c:0,f:0,batch:false
+  });
+  S.customWeek=w; save(); buildWeekGrid();
+  // auto-open last meal edit
+  const mi=w[di].meals.length-1;
+  // open that day if not open
+  const cards=document.querySelectorAll('.week-day-card');
+  const body=cards[di].querySelector('.wdc-body');
+  body.classList.add('open');
+  setTimeout(()=>openEditForm(di,mi),100);
+}
+
+// ═══════════════════════════════════════════
+// SWAP MODAL
+// ═══════════════════════════════════════════
+
+let swapTarget = null;
+
+function openSwapModal(di,mi){
+  swapTarget={di,mi};
+  const w=S.customWeek||WEEK;
+  const current=w[di].meals[mi];
+
+  // Build swap options from WEEK defaults + quick meals
+  const options=[];
+  WEEK.forEach(day=>day.meals.forEach(m=>{
+    if(m.name!==current.name) options.push(m);
+  }));
+  // deduplicate by name
+  const seen=new Set();
+  const unique=options.filter(m=>{
+    if(seen.has(m.name)) return false;
+    seen.add(m.name); return true;
+  });
+
+  document.getElementById('swapModalBody').innerHTML=
+    `<div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Replacing: <strong style="color:var(--text)">${current.name}</strong></div>`+
+    unique.map(m=>`
+      <div class="swap-item" onclick="applySwap(${JSON.stringify(m).replace(/"/g,'&quot;')})">
+        <div>
+          <div class="swap-item-name">${m.name}</div>
+          <div class="swap-item-desc">${m.desc.substring(0,60)}${m.desc.length>60?'...':''}</div>
+        </div>
+        <div class="swap-item-right">
+          <div class="swap-item-cal">${m.cal}</div>
+          <div class="swap-item-macros">P${m.p} C${m.c} F${m.f}</div>
+        </div>
+      </div>`).join('');
+
+  document.getElementById('swapModal').classList.add('open');
+}
+
+function applySwap(mealObj){
+  if(!swapTarget) return;
+  const w=getWeekData();
+  const {di,mi}=swapTarget;
+  w[di].meals[mi]={...mealObj};
+  S.customWeek=w; save(); buildWeekGrid();
+  closeSwapModalDirect();
+  showToast('Meal swapped ✓');
+}
+
+function closeSwapModal(e){
+  if(e.target===document.getElementById('swapModal')) closeSwapModalDirect();
+}
+function closeSwapModalDirect(){
+  document.getElementById('swapModal').classList.remove('open');
+  swapTarget=null;
+}
+
+// ═══════════════════════════════════════════
+// TRAINING
+// ═══════════════════════════════════════════
+
+function buildTraining(){
+  const c=document.getElementById('trainingDays');
+  c.innerHTML=TRAINING.map(day=>`
+    <div class="training-day">
+      <div class="td-header" onclick="toggleTDay(this)">
+        <div>
+          <div class="td-day-name">${day.label} — ${day.name}</div>
+          <div class="td-day-sub">2-3× per week · 45-60 min · rotate A→B→C</div>
+        </div>
+        <span class="td-badge ${day.badge}">${day.name.toUpperCase()}</span>
+      </div>
+      <div class="td-body">
+        ${day.exercises.map(e=>`
+          <div class="exercise-row">
+            <div>
+              <div class="ex-name">${e.name}</div>
+              <div class="ex-target">${e.note}</div>
+            </div>
+            <div class="ex-sets">${e.target}</div>
+          </div>`).join('')}
+        <div class="overload-note">
+          <strong>Progressive overload rule:</strong> Every session, beat last time by 1 rep or 2.5kg on at least one exercise. Log it in your phone. This single habit breaks every plateau.
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleTDay(h){
+  h.nextElementSibling.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════
+// RULES / SNACKS / SUPPS
+// ═══════════════════════════════════════════
+
+function buildRules(){
+  document.getElementById('rulesList').innerHTML=RULES.map((r,i)=>`
+    <div class="rule-card">
+      <div class="rule-n">${i+1}</div>
+      <div>
+        <div class="rule-title">${r.title}</div>
+        <div class="rule-body">${r.body}</div>
+      </div>
+    </div>`).join('');
+}
+
+function buildSnacks(){
+  document.getElementById('snacksList').innerHTML=SNACKS.map(s=>`
+    <div class="snack-card">
+      <div>
+        <div class="sc-name">${s.name}</div>
+        <div class="sc-why">${s.why}</div>
+      </div>
+      <div class="sc-right">
+        <div class="sc-cals">${s.cal}</div>
+        <div class="sc-unit">kcal</div>
+      </div>
+    </div>`).join('');
+}
+
+function buildSupps(){
+  document.getElementById('suppsList').innerHTML=SUPPS.map(s=>`
+    <div class="supp-card">
+      <div class="supp-head">
+        <div class="supp-name">${s.name}</div>
+        <div class="supp-badge ${s.pri}">${s.priLabel}</div>
+      </div>
+      <div class="supp-fields">
+        <div class="sf"><strong>Dose:</strong> ${s.dose}</div>
+        <div class="sf"><strong>When:</strong> ${s.timing}</div>
+      </div>
+      <div class="supp-why">${s.why}<br><br><strong>Budget pick:</strong> ${s.product}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════
+
+function populateSettingsForm(){
+  document.getElementById('set-cals').value       = BASE.cals;
+  document.getElementById('set-protein').value    = BASE.protein;
+  document.getElementById('set-carbs').value      = BASE.carbs;
+  document.getElementById('set-fat').value        = BASE.fat;
+  document.getElementById('set-startw').value     = BASE.startWeight;
+  document.getElementById('set-age').value        = BASE.age;
+  document.getElementById('set-height').value     = BASE.height;
+  document.getElementById('set-startdate').value  = BASE.startDateStr || '2026-03-29';
+}
+
+function saveSettings(){
+  const cals          = parseInt(document.getElementById('set-cals').value);
+  const protein       = parseInt(document.getElementById('set-protein').value);
+  const carbs         = parseInt(document.getElementById('set-carbs').value);
+  const fat           = parseInt(document.getElementById('set-fat').value);
+  const startw        = parseFloat(document.getElementById('set-startw').value);
+  const age           = parseInt(document.getElementById('set-age').value);
+  const height        = parseInt(document.getElementById('set-height').value);
+  const startDateStr  = document.getElementById('set-startdate').value;
+
+  if(!cals||!protein||!carbs||!fat||!startw||!age||!height){
+    showToast('Fill in all fields'); return;
+  }
+
+  S.userSettings = {cals,protein,carbs,fat,startWeight:startw,age,height,startDateStr};
+  save();
+  applyUserSettings();
+  renderTotals();
+  renderCurrentTargets();
+  setHeader();
+  document.getElementById('startWt').textContent = BASE.startWeight;
+  showToast('Settings saved ✓');
+}
+
+function renderCurrentTargets(){
+  const el = document.getElementById('currentTargetsDisplay');
+  if(!el) return;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Calories</div>
+        <div style="font-size:26px;font-weight:800;color:var(--gold)">${BASE.cals.toLocaleString()}</div>
+      </div>
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Protein</div>
+        <div style="font-size:26px;font-weight:800;color:var(--orange)">${BASE.protein}g</div>
+      </div>
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Carbs</div>
+        <div style="font-size:26px;font-weight:800;color:var(--gold)">${BASE.carbs}g</div>
+      </div>
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Fat</div>
+        <div style="font-size:26px;font-weight:800;color:var(--green)">${BASE.fat}g</div>
+      </div>
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Start Weight</div>
+        <div style="font-size:26px;font-weight:800;color:var(--blue)">${BASE.startWeight}kg</div>
+      </div>
+      <div>
+        <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px">Age / Height</div>
+        <div style="font-size:26px;font-weight:800;color:var(--text2)">${BASE.age}y / ${BASE.height}cm</div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// RECALCULATION (Mifflin-St Jeor)
+// ═══════════════════════════════════════════
+
+function calcSuggestedTargets(weightKg){
+  // BMR: Men: (10 × kg) + (6.25 × cm) - (5 × age) + 5
+  const bmr = (10 * weightKg) + (6.25 * BASE.height) - (5 * BASE.age) + 5;
+  const tdee = Math.round(bmr * 1.55); // moderately active
+  const cals = tdee - 200;             // recomp deficit
+  const protein = Math.round(weightKg * 1.6);  // 1.6g/kg
+  const fat = BASE.fat;                // keep fat stable
+  const carbs = Math.round((cals - (protein * 4) - (fat * 9)) / 4);
+  return { cals, protein, carbs: Math.max(carbs, 150), fat, bmr: Math.round(bmr), tdee };
+}
+
+function showRecalcSuggestion(newWeight){
+  const suggested = calcSuggestedTargets(newWeight);
+  pendingRecalc = suggested;
+
+  const calDiff  = suggested.cals    - BASE.cals;
+  const protDiff = suggested.protein - BASE.protein;
+
+  // Only show if meaningful change (>50 kcal or >5g protein)
+  if(Math.abs(calDiff) < 50 && Math.abs(protDiff) < 5){
+    return;
+  }
+
+  const fmt = (n)=> n>0 ? '+'+n : ''+n;
+
+  document.getElementById('recalcGrid').innerHTML = `
+    <div class="recalc-item">
+      <div class="recalc-val">${suggested.cals.toLocaleString()}</div>
+      <div class="recalc-lbl">kcal <span style="color:var(--text3)">(${fmt(calDiff)})</span></div>
+    </div>
+    <div class="recalc-item">
+      <div class="recalc-val">${suggested.protein}g</div>
+      <div class="recalc-lbl">protein <span style="color:var(--text3)">(${fmt(protDiff)}g)</span></div>
+    </div>
+    <div class="recalc-item">
+      <div class="recalc-val">${suggested.carbs}g</div>
+      <div class="recalc-lbl">carbs</div>
+    </div>`;
+
+  document.getElementById('recalcNote').textContent =
+    `Based on your new weight of ${newWeight}kg using Mifflin-St Jeor (BMR: ${suggested.bmr} kcal, TDEE: ${suggested.tdee} kcal, −200 recomp deficit). Your call whether to apply these or keep your current targets.`;
+
+  document.getElementById('recalcBox').classList.add('show');
+}
+
+function applyRecalc(){
+  if(!pendingRecalc) return;
+  S.userSettings = {
+    cals: pendingRecalc.cals,
+    protein: pendingRecalc.protein,
+    carbs: pendingRecalc.carbs,
+    fat: pendingRecalc.fat,
+    startWeight: BASE.startWeight,
+    age: BASE.age,
+    height: BASE.height
+  };
+  save();
+  applyUserSettings();
+  renderTotals();
+  renderCurrentTargets();
+  populateSettingsForm();
+  dismissRecalc();
+  showToast('Targets updated ✓');
+}
+
+function dismissRecalc(){
+  document.getElementById('recalcBox').classList.remove('show');
+  pendingRecalc = null;
+}
+
+// ═══════════════════════════════════════════
+// FOOD DATABASE
+// ═══════════════════════════════════════════
+
+const FOOD_DB = [
+  // EGGS & PROTEIN
+  {name:'Whole Egg',          cat:'Eggs & Protein', per:'1 egg (50g)',    cal:70,  p:6,  c:0,  f:5  },
+  {name:'Egg White',          cat:'Eggs & Protein', per:'1 white (30g)',  cal:16,  p:4,  c:0,  f:0  },
+  {name:'Scrambled Eggs ×3',  cat:'Eggs & Protein', per:'3 eggs + oil',   cal:230, p:18, c:2,  f:17 },
+  {name:'Hard Boiled Egg',    cat:'Eggs & Protein', per:'1 egg (50g)',    cal:68,  p:6,  c:0,  f:5  },
+  {name:'Pea Protein Powder', cat:'Eggs & Protein', per:'1 scoop (30g)',  cal:110, p:22, c:3,  f:2  },
+  {name:'Nutritional Yeast',  cat:'Eggs & Protein', per:'3 tbsp (15g)',   cal:45,  p:8,  c:4,  f:0  },
+  {name:'Hemp Seeds',         cat:'Eggs & Protein', per:'3 tbsp (30g)',   cal:166, p:10, c:3,  f:14 },
+  {name:'Pumpkin Seeds',      cat:'Eggs & Protein', per:'30g',            cal:170, p:9,  c:3,  f:14 },
+  // LEGUMES
+  {name:'Chickpeas (cooked)', cat:'Legumes',        per:'100g',           cal:164, p:9,  c:27, f:3  },
+  {name:'Red Lentils (cooked)',cat:'Legumes',       per:'100g',           cal:116, p:9,  c:20, f:0  },
+  {name:'Green Lentils (cooked)',cat:'Legumes',     per:'100g',           cal:116, p:9,  c:20, f:0  },
+  {name:'Black Beans (cooked)',cat:'Legumes',       per:'100g',           cal:132, p:9,  c:24, f:1  },
+  {name:'White Beans (cooked)',cat:'Legumes',       per:'100g',           cal:139, p:10, c:25, f:1  },
+  {name:'Fava Beans (cooked)', cat:'Legumes',       per:'100g',           cal:110, p:8,  c:20, f:0  },
+  {name:'Hummus',              cat:'Legumes',       per:'100g',           cal:166, p:8,  c:14, f:10 },
+  {name:'Legume Medallion',    cat:'Legumes',       per:'1 piece (80g)',  cal:140, p:10, c:18, f:4  },
+  {name:'Baked Lentil Fritter',cat:'Legumes',       per:'1 piece (50g)', cal:90,  p:6,  c:12, f:2  },
+  {name:'Roasted Chickpeas',   cat:'Legumes',       per:'30g',            cal:120, p:6,  c:16, f:3  },
+  // GRAINS & CARBS
+  {name:'Basmati Rice (cooked)',cat:'Grains & Carbs',per:'100g',          cal:130, p:3,  c:28, f:0  },
+  {name:'Brown Rice (cooked)', cat:'Grains & Carbs', per:'100g',          cal:123, p:3,  c:26, f:1  },
+  {name:'Oats (dry)',          cat:'Grains & Carbs', per:'80g',           cal:307, p:11, c:55, f:6  },
+  {name:'Rice Pasta (cooked)', cat:'Grains & Carbs', per:'100g',          cal:130, p:3,  c:28, f:1  },
+  {name:'Corn Tortilla (small)',cat:'Grains & Carbs',per:'1 tortilla',    cal:52,  p:1,  c:11, f:1  },
+  {name:'Sourdough Bread',     cat:'Grains & Carbs', per:'1 slice (40g)', cal:106, p:4,  c:20, f:1  },
+  {name:'Rice Cake',           cat:'Grains & Carbs', per:'1 cake (9g)',   cal:35,  p:1,  c:7,  f:0  },
+  {name:'Rice Crackers',       cat:'Grains & Carbs', per:'30g',           cal:116, p:2,  c:25, f:1  },
+  {name:'Sweet Potato (cooked)',cat:'Grains & Carbs',per:'100g',          cal:86,  p:2,  c:20, f:0  },
+  {name:'Banana',              cat:'Grains & Carbs', per:'1 medium (120g)',cal:107, p:1,  c:27, f:0  },
+  // VEGETABLES
+  {name:'Spinach',             cat:'Vegetables',    per:'100g raw',       cal:23,  p:3,  c:4,  f:0  },
+  {name:'Rocket / Arugula',    cat:'Vegetables',    per:'50g',            cal:13,  p:1,  c:1,  f:0  },
+  {name:'Cherry Tomatoes',     cat:'Vegetables',    per:'100g',           cal:18,  p:1,  c:4,  f:0  },
+  {name:'Roasted Courgette',   cat:'Vegetables',    per:'100g',           cal:33,  p:1,  c:4,  f:1  },
+  {name:'Roasted Aubergine',   cat:'Vegetables',    per:'100g',           cal:35,  p:1,  c:6,  f:1  },
+  {name:'Roasted Red Pepper',  cat:'Vegetables',    per:'100g',           cal:31,  p:1,  c:6,  f:0  },
+  {name:'Mushrooms (cooked)',  cat:'Vegetables',    per:'100g',           cal:22,  p:3,  c:3,  f:0  },
+  {name:'Cucumber',            cat:'Vegetables',    per:'100g',           cal:16,  p:1,  c:4,  f:0  },
+  {name:'Red Cabbage',         cat:'Vegetables',    per:'50g',            cal:16,  p:1,  c:4,  f:0  },
+  {name:'Frozen Mixed Veg',    cat:'Vegetables',    per:'100g',           cal:42,  p:3,  c:7,  f:0  },
+  {name:'Avocado',             cat:'Vegetables',    per:'½ fruit (75g)',  cal:120, p:1,  c:6,  f:11 },
+  {name:'Olives',              cat:'Vegetables',    per:'30g',            cal:42,  p:0,  c:1,  f:4  },
+  // FATS & OILS
+  {name:'Olive Oil',           cat:'Fats & Oils',   per:'1 tbsp (14g)',   cal:119, p:0,  c:0,  f:14 },
+  {name:'Sesame Oil',          cat:'Fats & Oils',   per:'1 tsp (5g)',     cal:40,  p:0,  c:0,  f:5  },
+  {name:'Tahini',              cat:'Fats & Oils',   per:'1 tbsp (15g)',   cal:89,  p:3,  c:3,  f:8  },
+  {name:'Almond Butter',       cat:'Fats & Oils',   per:'1 tbsp (16g)',   cal:98,  p:3,  c:3,  f:9  },
+  {name:'Coconut Milk',        cat:'Fats & Oils',   per:'100ml',          cal:197, p:2,  c:3,  f:21 },
+  // DAIRY-FREE
+  {name:'Oat Milk',            cat:'Dairy-Free',    per:'200ml',          cal:90,  p:2,  c:16, f:2  },
+  {name:'Coconut Yoghurt',     cat:'Dairy-Free',    per:'150g',           cal:135, p:2,  c:10, f:10 },
+  // FRUIT
+  {name:'Mango',               cat:'Fruit',         per:'100g',           cal:60,  p:1,  c:15, f:0  },
+  {name:'Mixed Berries',       cat:'Fruit',         per:'100g',           cal:45,  p:1,  c:10, f:0  },
+  {name:'Apple',               cat:'Fruit',         per:'1 medium (150g)',cal:78,  p:0,  c:21, f:0  },
+  {name:'Pear',                cat:'Fruit',         per:'1 medium (150g)',cal:86,  p:1,  c:23, f:0  },
+  {name:'Medjool Date',        cat:'Fruit',         per:'1 date (24g)',   cal:66,  p:0,  c:18, f:0  },
+  // DRINKS & ALCOHOL
+  {name:'Beer 500ml (5%)',     cat:'Drinks',        per:'500ml',          cal:170, p:0,  c:15, f:0  },
+  {name:'Beer 330ml (5%)',     cat:'Drinks',        per:'330ml',          cal:112, p:0,  c:10, f:0  },
+  {name:'Oat Milk Latte',      cat:'Drinks',        per:'300ml',          cal:130, p:4,  c:18, f:4  },
+  {name:'Black Coffee',        cat:'Drinks',        per:'250ml',          cal:5,   p:0,  c:1,  f:0  },
+  {name:'Water',               cat:'Drinks',        per:'500ml',          cal:0,   p:0,  c:0,  f:0  },
+  // CONDIMENTS & EXTRAS
+  {name:'Dark Chocolate 85%',  cat:'Extras',        per:'25g',            cal:140, p:2,  c:8,  f:11 },
+  {name:'Salsa',               cat:'Extras',        per:'2 tbsp (30g)',   cal:10,  p:0,  c:2,  f:0  },
+  {name:'Coconut Aminos',      cat:'Extras',        per:'1 tbsp (15ml)',  cal:10,  p:0,  c:2,  f:0  },
+  {name:'Balsamic Vinegar',    cat:'Extras',        per:'1 tbsp (15ml)',  cal:14,  p:0,  c:3,  f:0  },
+  {name:'Lemon Juice',         cat:'Extras',        per:'1 lemon (30ml)', cal:8,   p:0,  c:3,  f:0  },
+  {name:'Pickled Red Onion',   cat:'Extras',        per:'30g',            cal:12,  p:0,  c:3,  f:0  },
+  {name:'Nori Sheet',          cat:'Extras',        per:'1 sheet (2g)',   cal:7,   p:1,  c:1,  f:0  },
+  {name:'Sesame Seeds',        cat:'Extras',        per:'1 tbsp (9g)',    cal:52,  p:2,  c:2,  f:4  },
+  {name:'Cinnamon',            cat:'Extras',        per:'1 tsp (2g)',     cal:6,   p:0,  c:2,  f:0  },
+  {name:'Turmeric',            cat:'Extras',        per:'1 tsp (2g)',     cal:8,   p:0,  c:1,  f:0  },
+  {name:'Garam Masala',        cat:'Extras',        per:'1 tsp (2g)',     cal:7,   p:0,  c:1,  f:0  },
+  {name:'Cumin',               cat:'Extras',        per:'1 tsp (2g)',     cal:8,   p:0,  c:1,  f:0  },
+  {name:'Honey',               cat:'Extras',        per:'1 tsp (7g)',     cal:21,  p:0,  c:6,  f:0  },
+];
+
+const FOOD_CATS = ['All', ...new Set(FOOD_DB.map(f=>f.cat))];
+let activeCat = 'All';
+let foodSearchTerm = '';
+
+function buildFoodsPanel(){
+  // Category pills
+  const pills = document.getElementById('catPills');
+  pills.innerHTML = FOOD_CATS.map(c=>
+    `<button class="cat-pill${c===activeCat?' active':''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+  renderFoods();
+  renderFavs();
+}
+
+function setCat(cat){
+  activeCat=cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>{
+    p.classList.toggle('active', p.textContent===cat);
+  });
+  renderFoods();
+}
+
+function filterFoods(){
+  foodSearchTerm = document.getElementById('foodSearch').value.toLowerCase();
+  renderFoods();
+}
+
+// Returns food with user overrides applied if they exist
+function resolveFood(f){
+  const overrides = S.foodOverrides||{};
+  if(overrides[f.name]){
+    return {...f, ...overrides[f.name], _custom:true};
+  }
+  return f;
+}
+
+function foodCardHTML(f, idPrefix, isFav){
+  const rf = resolveFood(f);
+  const key = f.name.replace(/[\s\/&]/g,'_');
+  const isCustom = !!rf._custom;
+  return `<div class="food-card">
+    <div class="food-card-header" onclick="toggleFood(this)">
+      <div class="food-card-left">
+        <div class="food-name">${rf.name}${isCustom?'<span class="food-custom-badge">edited</span>':''}</div>
+        <div class="food-cat">${rf.cat} · ${rf.per}</div>
+      </div>
+      <div class="food-card-right">
+        <div>
+          <div class="food-cal-badge">${rf.cal}</div>
+          <div class="food-per">kcal</div>
+        </div>
+        <span class="food-expand">▾</span>
+      </div>
+    </div>
+    <div class="food-detail">
+      <div class="food-macro-grid">
+        <div class="fmg-item"><div class="fmg-val cal">${rf.cal}</div><div class="fmg-label">kcal</div></div>
+        <div class="fmg-item"><div class="fmg-val p">${rf.p}g</div><div class="fmg-label">protein</div></div>
+        <div class="fmg-item"><div class="fmg-val c">${rf.c}g</div><div class="fmg-label">carbs</div></div>
+        <div class="fmg-item"><div class="fmg-val f">${rf.f}g</div><div class="fmg-label">fat</div></div>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Qty:</span>
+        <input class="qty-input" id="${idPrefix}qty-${key}" value="1" type="number" min="0.5" step="0.5"/>
+        <span class="qty-unit">× ${rf.per}</span>
+      </div>
+      <div class="food-actions">
+        <button class="food-add-btn" onclick="addFoodToLog('${f.name}')">+ Add to Today</button>
+        <button class="meal-edit-btn" style="padding:8px 10px;font-size:11px;" onclick="toggleFoodEdit(this)">✏️ Edit values</button>
+        <button class="food-fav-btn${isFav?' saved':''}" onclick="toggleFavFood('${f.name}',this)">${isFav?'★':'☆'}</button>
+      </div>
+      <div class="food-edit-values">
+        <div class="fev-title">📦 Your product's values (per ${rf.per})</div>
+        <div class="fev-row">
+          <span class="fev-label">Calories</span>
+          <input class="fev-input" id="${idPrefix}ev-cal-${key}" value="${rf.cal}" type="number"/>
+          <span class="fev-unit">kcal</span>
+        </div>
+        <div class="fev-row">
+          <span class="fev-label">Protein</span>
+          <input class="fev-input" id="${idPrefix}ev-p-${key}" value="${rf.p}" type="number" step="0.1"/>
+          <span class="fev-unit">g</span>
+        </div>
+        <div class="fev-row">
+          <span class="fev-label">Carbs</span>
+          <input class="fev-input" id="${idPrefix}ev-c-${key}" value="${rf.c}" type="number" step="0.1"/>
+          <span class="fev-unit">g</span>
+        </div>
+        <div class="fev-row">
+          <span class="fev-label">Fat</span>
+          <input class="fev-input" id="${idPrefix}ev-f-${key}" value="${rf.f}" type="number" step="0.1"/>
+          <span class="fev-unit">g</span>
+        </div>
+        <div class="fev-note">Enter the values from your product's nutrition label. These override the defaults permanently and apply everywhere this food is used.</div>
+        <div class="fev-btns">
+          <button class="fev-save" onclick="saveFoodValues('${f.name}','${idPrefix}','${key}')">Save my values</button>
+          ${isCustom?`<button class="fev-reset" onclick="resetFoodValues('${f.name}')">Reset to default</button>`:''}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFoods(){
+  const list = document.getElementById('foodsList');
+  let filtered = FOOD_DB;
+  if(activeCat!=='All') filtered=filtered.filter(f=>f.cat===activeCat);
+  if(foodSearchTerm) filtered=filtered.filter(f=>
+    f.name.toLowerCase().includes(foodSearchTerm)||
+    f.cat.toLowerCase().includes(foodSearchTerm)
+  );
+  if(!filtered.length){
+    list.innerHTML='<div class="fav-empty">No foods found — try a different search</div>';
+    return;
+  }
+  list.innerHTML=filtered.map(f=>{
+    const isFav=(S.favFoods||[]).some(x=>x===f.name||x.name===f.name);
+    return foodCardHTML(f,'db-',isFav);
+  }).join('');
+}
+
+function toggleFood(header){
+  const detail=header.nextElementSibling;
+  const arrow=header.querySelector('.food-expand');
+  detail.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function toggleFoodEdit(btn){
+  const editForm=btn.closest('.food-detail').querySelector('.food-edit-values');
+  editForm.classList.toggle('open');
+  btn.textContent=editForm.classList.contains('open')?'✕ Cancel edit':'✏️ Edit values';
+}
+
+function saveFoodValues(foodName, prefix, key){
+  const cal = parseFloat(document.getElementById(`${prefix}ev-cal-${key}`).value)||0;
+  const p   = parseFloat(document.getElementById(`${prefix}ev-p-${key}`).value)||0;
+  const c   = parseFloat(document.getElementById(`${prefix}ev-c-${key}`).value)||0;
+  const f   = parseFloat(document.getElementById(`${prefix}ev-f-${key}`).value)||0;
+  if(!S.foodOverrides) S.foodOverrides={};
+  S.foodOverrides[foodName]={cal,p,c,f};
+  save();
+  renderFoods();
+  renderFavs();
+  showToast('Values saved ✓ — your product\'s macros will be used everywhere');
+}
+
+function resetFoodValues(foodName){
+  if(S.foodOverrides) delete S.foodOverrides[foodName];
+  save();
+  renderFoods();
+  renderFavs();
+  showToast('Reset to default values');
+}
+
+function addFoodToLog(foodName){
+  const f=FOOD_DB.find(x=>x.name===foodName);
+  if(!f) return;
+  const rf=resolveFood(f);
+  const key=foodName.replace(/[\s\/&]/g,'_');
+  // Try both db- and fav- prefixed qty inputs
+  const qtyEl=document.getElementById('db-qty-'+key)||document.getElementById('fav-qty-'+key);
+  const qty=parseFloat(qtyEl?qtyEl.value:1)||1;
+  S.todayLog.push({
+    id:Date.now(),
+    name:rf.name+(qty!==1?` ×${qty}`:''),
+    type:selectedType,
+    cal:Math.round(rf.cal*qty),
+    p:Math.round(rf.p*qty),
+    c:Math.round(rf.c*qty),
+    f:Math.round(rf.f*qty)
+  });
+  save(); renderTotals(); renderLog();
+  showToast(`Added ${rf.name} to Today ✓`);
+}
+
+function toggleFavFood(foodName, btn){
+  if(!S.favFoods) S.favFoods=[];
+  const idx=S.favFoods.indexOf(foodName);
+  if(idx>=0){
+    S.favFoods.splice(idx,1);
+    btn.textContent='☆'; btn.classList.remove('saved');
+    showToast('Removed from favourites');
+  } else {
+    S.favFoods.push(foodName);
+    btn.textContent='★'; btn.classList.add('saved');
+    showToast('Saved to favourites ★');
+  }
+  save(); renderFavs();
+}
+
+function renderFavs(){
+  const c=document.getElementById('favsList');
+  if(!S.favFoods||!S.favFoods.length){
+    c.innerHTML='<div class="fav-empty">No favourites yet. Tap ☆ on any food to save it.</div>';
+    return;
+  }
+  // favFoods now stores names as strings
+  const favNames=S.favFoods.map(f=>typeof f==='string'?f:f.name);
+  const favFoods=favNames.map(n=>FOOD_DB.find(f=>f.name===n)).filter(Boolean);
+  if(!favFoods.length){
+    c.innerHTML='<div class="fav-empty">No favourites found.</div>';
+    return;
+  }
+  c.innerHTML=favFoods.map(f=>foodCardHTML(f,'fav-',true)).join('');
+}
+
+// ═══════════════════════════════════════════
+// SUPPLEMENTS PANEL
+// ═══════════════════════════════════════════
+
+const SUPP_PANEL_DATA = [
+  {
+    id:'pea-protein',
+    name:'Pea Protein Isolate',
+    timing:'Post-gym or mid-afternoon',
+    dose:'1 scoop (25g protein)',
+    pri:'hi', priLabel:'⚡ Priority',
+    color:'var(--orange)',
+    why:'Closes your protein gap from ~100g food-only to 155g daily target. Always warm with oat milk — no ice.',
+    product:'MyProtein Pea Isolate or Bulk Powders',
+    schedule:'Post-gym (~9:30pm) or 3-4pm on rest days'
+  },
+  {
+    id:'creatine',
+    name:'Creatine Monohydrate',
+    timing:'7pm with pre-gym snack',
+    dose:'3-5g every day',
+    pri:'have', priLabel:'✅ Have it',
+    color:'var(--green)',
+    why:'Already taking — confirm it\'s daily not gym-days-only. Full saturation in 4-6 weeks. Core plateau-breaker.',
+    product:'Already have it',
+    schedule:'7pm with pre-gym snack + caffeine tablet'
+  },
+  {
+    id:'caffeine',
+    name:'Caffeine Tablet 100mg',
+    timing:'7pm on gym days',
+    dose:'100mg — not on espresso days',
+    pri:'hi', priLabel:'⚡ Gym Days',
+    color:'var(--orange)',
+    why:'Peaks at 8pm — right as you start training. Skip on days you had a 3pm espresso (you already have ~165mg from mate + espresso).',
+    product:'Bulk Powders Caffeine 100mg tablets — essentially free per dose',
+    schedule:'7pm with creatine and pre-gym snack. Skip on espresso days.'
+  },
+  {
+    id:'ashwagandha',
+    name:'Ashwagandha KSM-66',
+    timing:'Morning with breakfast',
+    dose:'300-600mg daily',
+    pri:'hi', priLabel:'⚡ Pitta-Kapha',
+    color:'var(--gold)',
+    why:'Reduces cortisol, supports testosterone, improves recovery. Directly addresses motivation/energy dip pattern. Balances both doshas.',
+    product:'KSM-66 — Nootropics Depot or Bulk Powders',
+    schedule:'Morning with breakfast and D3+K2'
+  },
+  {
+    id:'triphala',
+    name:'Triphala',
+    timing:'30 min before bed',
+    dose:'½ tsp or 1-2 capsules in warm water',
+    pri:'hi', priLabel:'⚡ Kapha',
+    color:'var(--gold)',
+    why:'Most important Ayurvedic supplement for Kapha. Digestion, detox, skin clarity, nasal congestion. Pairs with magnesium glycinate at bedtime.',
+    product:'Organic India Triphala or Banyan Botanicals',
+    schedule:'Before bed — same time as magnesium glycinate'
+  },
+  {
+    id:'mag-workout',
+    name:'Magnesium (Workout)',
+    timing:'Morning',
+    dose:'Your current dose',
+    pri:'have', priLabel:'✅ Have it',
+    color:'var(--green)',
+    why:'Oxide/citrate form handles muscle cramps and training performance. Morning timing is correct. Nothing to change.',
+    product:'Already have it',
+    schedule:'Morning with breakfast'
+  },
+  {
+    id:'mag-glycinate',
+    name:'Quelat Complex',
+    timing:'Morning with breakfast',
+    dose:'1 comprimido (36mg Mg + 7mg Zn + 50mcg Se)',
+    pri:'have', priLabel:'✅ Have it',
+    color:'var(--green)',
+    why:'Repone Mg, Zn y Se en una sola pastilla. Zinc crítico en dieta vegetariana — fitatos de legumbres y cereales inhiben absorción de la dieta. Selenio bajo en suelos argentinos. Tomar con comida para evitar náuseas por zinc.',
+    product:'Quelat Complex — ya lo tenés',
+    schedule:'Morning with breakfast — mismo momento que D3+K2 y Ashwagandha'
+  },
+  {
+    id:'omega3',
+    name:'Algae Omega-3 DHA+EPA',
+    timing:'With lunch',
+    dose:'250-500mg DHA+EPA',
+    pri:'med', priLabel:'✓ Recommended',
+    color:'var(--blue)',
+    why:'No fish = low omega-3. Reduces Pitta inflammation, supports joint health for running and lifting.',
+    product:'Testa Algae Omega-3 or Opti3 — fully vegetarian',
+    schedule:'With lunch — biggest meal of the day'
+  },
+  {
+    id:'vitd',
+    name:'Vitamin D3 + K2',
+    timing:'Morning with breakfast',
+    dose:'2,000 IU D3 + 100mcg K2',
+    pri:'med', priLabel:'✓ Recommended',
+    color:'var(--gold)',
+    why:'Likely deficient without significant sun exposure. Low D3 = low mood, poor recovery, reduced testosterone.',
+    product:'BetterYou D3+K2 oral spray',
+    schedule:'Morning with breakfast — fat soluble, needs food'
+  },
+];
+
+const SCHEDULE_SLOTS = [
+  { time:'Morning',  items:['Ashwagandha KSM-66','Magnesium (Workout)','Vitamin D3 + K2','Quelat Complex'], color:'var(--gold)' },
+  { time:'9:30am',   items:['☕ 600ml Mate (~100mg caffeine)'], color:'var(--orange)' },
+  { time:'~1pm',     items:['Algae Omega-3 DHA+EPA (with lunch)'], color:'var(--blue)' },
+  { time:'3pm (occ)',items:['☕ Espresso (~65mg caffeine — skip tablet tonight if yes)'], color:'var(--orange)' },
+  { time:'7pm',      items:['Creatine 3-5g','Caffeine 100mg (gym days / skip if espresso)','Pre-gym snack'], color:'var(--green)' },
+  { time:'Post-gym', items:['Pea Protein Shake (warm oat milk)'], color:'var(--orange)' },
+  { time:'Bedtime',  items:['Triphala (warm water)'], color:'var(--blue)' },
+];
+
+const CAFF_SOURCES = [
+  { source:'Mate 600ml',            time:'9:30am',    mg:'~100mg',  mgNum:100  },
+  { source:'Espresso (occasional)', time:'3pm',       mg:'~65mg',   mgNum:65   },
+  { source:'Caffeine tablet',       time:'7pm (gym)', mg:'100mg',   mgNum:100  },
+];
+
+function buildSuppsPanel(){
+  buildSuppCards();
+  buildSchedule();
+  buildCaffMap();
+  updateSuppProgress();
+}
+
+function buildSuppCards(){
+  const c=document.getElementById('suppPanelList');
+  c.innerHTML=SUPP_PANEL_DATA.map(s=>`
+    <div class="supp-panel-card">
+      <div class="supp-panel-header">
+        <div class="supp-ph-left">
+          <div class="supp-toggle${isSuppTaken(s.id)?' on':''}" onclick="toggleSupp('${s.id}',this)"></div>
+          <div>
+            <div class="supp-pname">${s.name}</div>
+            <div class="supp-ptiming">${s.timing} · ${s.dose}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="supp-pbadge ${s.pri}">${s.priLabel}</span>
+          <span style="color:var(--text3);font-size:10px;cursor:pointer" onclick="toggleSuppDetail(this)">▾</span>
+        </div>
+      </div>
+      <div class="supp-detail">
+        <div class="supp-detail-grid">
+          <div class="supp-df"><strong>Dose:</strong> ${s.dose}</div>
+          <div class="supp-df"><strong>When:</strong> ${s.timing}</div>
+          <div class="supp-df" style="grid-column:span 2"><strong>Schedule:</strong> ${s.schedule}</div>
+        </div>
+        <div class="supp-why-text">${s.why}<br><br><strong>Budget pick:</strong> ${s.product}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleSuppDetail(arrow){
+  const detail=arrow.closest('.supp-panel-header').nextElementSibling;
+  detail.classList.toggle('open');
+  arrow.textContent=detail.classList.contains('open')?'▴':'▾';
+}
+
+function isSuppTaken(id){
+  const key=todayStr()+'-supps';
+  const taken=JSON.parse(localStorage.getItem(key)||'{}');
+  return !!taken[id];
+}
+
+function toggleSupp(id, toggleEl){
+  const key=todayStr()+'-supps';
+  const taken=JSON.parse(localStorage.getItem(key)||'{}');
+  taken[id]=!taken[id];
+  localStorage.setItem(key, JSON.stringify(taken));
+  toggleEl.classList.toggle('on', taken[id]);
+  updateSuppProgress();
+  showToast(taken[id]?'Taken ✓':'Unmarked');
+}
+
+function updateSuppProgress(){
+  const key=todayStr()+'-supps';
+  const taken=JSON.parse(localStorage.getItem(key)||'{}');
+  const total=SUPP_PANEL_DATA.length;
+  const done=Object.values(taken).filter(Boolean).length;
+  const pct=Math.round(done/total*100);
+  document.getElementById('suppProgressText').textContent=`${done} / ${total}`;
+  document.getElementById('suppProgressBar').style.width=pct+'%';
+}
+
+function buildSchedule(){
+  const c=document.getElementById('suppSchedule');
+  c.innerHTML=SCHEDULE_SLOTS.map(slot=>`
+    <div class="schedule-row">
+      <div class="schedule-time">${slot.time}</div>
+      <div class="schedule-items">
+        ${slot.items.map(item=>`
+          <div class="schedule-item">
+            <div class="schedule-dot" style="background:${slot.color}"></div>
+            ${item}
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function buildCaffMap(){
+  const c=document.getElementById('caffMap');
+  const regularTotal=CAFF_SOURCES.filter(s=>!s.source.includes('occ')).reduce((a,s)=>a+s.mgNum,0);
+  const espressoTotal=CAFF_SOURCES.reduce((a,s)=>a+s.mgNum,0);
+  c.innerHTML=
+    CAFF_SOURCES.map(s=>`
+      <div class="caff-row">
+        <span class="caff-source">${s.source}</span>
+        <span class="caff-time">${s.time}</span>
+        <span class="caff-mg">${s.mg}</span>
+      </div>`).join('')+
+    `<div class="caff-total">
+      <span class="caff-total-label">Regular days</span>
+      <span class="caff-total-val">~${regularTotal}mg</span>
+    </div>
+    <div class="caff-total" style="margin-top:4px;background:rgba(207,126,94,.05)">
+      <span class="caff-total-label">Espresso days</span>
+      <span class="caff-total-val">~${espressoTotal}mg</span>
+    </div>
+    <div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.5;">
+      Safe ceiling: ~400mg. Both totals are well within range. On espresso days the caffeine tablet is optional — you already have enough.
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ═══════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════
+init();
+window.addEventListener('resize', drawTrend);
+</script>
+</body>
+</html>
